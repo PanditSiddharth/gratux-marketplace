@@ -4,6 +4,7 @@ import { LogoutButton } from "@/components/admin/LogoutButton";
 import { CATEGORY_SUGGESTIONS, compareVersions } from "@/lib/gratux";
 import { errorMessage } from "@/lib/http";
 import { getDownloads, listExtensions } from "@/lib/store";
+import { countPendingSubmissions } from "@/lib/submissions";
 import type { ExtensionRecord } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +13,12 @@ export const metadata = { title: "Admin" };
 export default async function AdminPage() {
   let records: ExtensionRecord[] = [];
   let downloads: Record<string, number> = {};
+  let pending = 0;
   let problem = "";
   try {
     records = await listExtensions();
     downloads = await getDownloads(records.map((r) => r.id));
+    pending = await countPendingSubmissions();
   } catch (e) {
     problem = errorMessage(e);
   }
@@ -28,6 +31,9 @@ export default async function AdminPage() {
       <div className="row" style={{ marginBottom: 18 }}>
         <h1 style={{ margin: 0 }}>Admin</h1>
         <span className="spacer" />
+        <Link href="/admin/submissions">
+          Submissions {pending > 0 ? <span className="tag warn">{pending}</span> : null}
+        </Link>
         <LogoutButton />
       </div>
 
@@ -38,6 +44,7 @@ export default async function AdminPage() {
         <div className="stat"><b>{records.filter((r) => r.published).length}</b><span>Published</span></div>
         <div className="stat"><b>{records.reduce((n, r) => n + r.releases.length, 0)}</b><span>Releases</span></div>
         <div className="stat"><b>{total.toLocaleString("en-US")}</b><span>Downloads</span></div>
+        <div className="stat"><b>{pending}</b><span>Pending review</span></div>
       </div>
 
       <UploadForm categories={categories} />

@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Model } from "mongoose";
-import type { ExtensionKind, ExtensionRecord, ReleaseRecord } from "./types.ts";
+import type { ExtensionKind, ExtensionRecord, ReleaseRecord, SubmissionRecord, SubmissionStatus } from "./types.ts";
 
 /**
  * MongoDB (Mongoose) connection for the marketplace metadata store.
@@ -58,6 +58,63 @@ const extensionSchema = new Schema<ExtensionDocument>(
 export const ExtensionModel: Model<ExtensionDocument> =
   (mongoose.models.Extension as Model<ExtensionDocument> | undefined) ??
   mongoose.model<ExtensionDocument>("Extension", extensionSchema);
+
+/** Stored submission: public fields plus a hashed uploader IP for rate limiting. */
+export interface SubmissionDocument extends SubmissionRecord {
+  ipHash: string;
+}
+
+const submissionSchema = new Schema<SubmissionDocument>(
+  {
+    id: { type: String, required: true, unique: true },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"] satisfies SubmissionStatus[],
+      default: "pending",
+      required: true,
+    },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+    reviewedAt: { type: String, default: "" },
+    reviewNote: { type: String, default: "" },
+    submittedBy: { type: String, default: "Anonymous" },
+    contact: { type: String, default: "" },
+    notes: { type: String, default: "" },
+    packageId: { type: String, required: true },
+    packageVersion: { type: String, required: true },
+    publisher: { type: String, required: true },
+    name: { type: String, required: true },
+    description: { type: String, default: "" },
+    longDescription: { type: String, default: "" },
+    categories: { type: [String], default: [] },
+    icon: { type: String, default: "" },
+    repository: { type: String, default: "" },
+    hash: { type: String, required: true },
+    size: { type: Number, required: true, min: 0 },
+    type: { type: String, enum: ["typescript", "javascript", "declarative"] satisfies ExtensionKind[], required: true },
+    sdk: { type: String, default: "*" },
+    permissions: { type: [String], default: [] },
+    fileCount: { type: Number, default: 0 },
+    warnings: { type: [String], default: [] },
+    packageRef: { type: String, required: true },
+    extensionId: { type: String, default: "" },
+    releaseVersion: { type: String, default: "" },
+    ipHash: { type: String, default: "" },
+  },
+  {
+    collection: "submissions",
+    id: false,
+    versionKey: false,
+  },
+);
+
+submissionSchema.index({ status: 1, createdAt: -1 });
+submissionSchema.index({ ipHash: 1, createdAt: -1 });
+submissionSchema.index({ packageId: 1, packageVersion: 1, status: 1 });
+
+export const SubmissionModel: Model<SubmissionDocument> =
+  (mongoose.models.Submission as Model<SubmissionDocument> | undefined) ??
+  mongoose.model<SubmissionDocument>("Submission", submissionSchema);
 
 interface MongooseCache {
   conn: typeof mongoose | null;

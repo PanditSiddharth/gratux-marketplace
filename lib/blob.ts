@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 /**
  * Package storage.
@@ -95,8 +95,7 @@ function keyFromUrl(ref: string, config: R2Config): string | null {
   }
 }
 
-export async function storePackage(id: string, version: string, bytes: Uint8Array): Promise<string> {
-  const key = objectKey(id, version);
+async function storeObject(key: string, bytes: Uint8Array): Promise<string> {
   const config = getR2Config();
 
   if (config) {
@@ -121,11 +120,37 @@ export async function storePackage(id: string, version: string, bytes: Uint8Arra
   return `local:${key}`;
 }
 
+export async function storePackage(id: string, version: string, bytes: Uint8Array): Promise<string> {
+  return storeObject(objectKey(id, version), bytes);
+}
+
+/** Pending submissions live outside packages/ until an admin approves them. */
+export async function storeSubmissionPackage(submissionId: string, bytes: Uint8Array): Promise<string> {
+  return storeObject(`submissions/${submissionId}.gxpkg`, bytes);
+}
+
 export async function readLocalPackage(ref: string): Promise<Buffer | null> {
   const rel = ref.replace(/^local:/, "");
   if (rel.includes("..")) return null;
   try {
     return await fs.readFile(path.join(LOCAL_ROOT, rel));
+  } catch {
+    return null;
+  }
+}
+
+/** Read a package (published or pending) from local disk or R2. */
+export async function readStoredPackage(ref: string): Promise<Buffer | null> {
+  if (ref.startsWith("local:")) return readLocalPackage(ref);
+
+  const config = getR2Config();
+  if (!config) return null;
+  const key = keyFromUrl(ref, config);
+  if (!key) return null;
+  try {
+    const result = await config.client.send(new GetObjectCommand({ Bucket: config.bucket, Key: key }));
+    if (!result.Body) return null;
+    return Buffer.from(await result.Body.transformToByteArray());
   } catch {
     return null;
   }

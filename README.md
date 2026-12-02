@@ -104,11 +104,25 @@ bump `version` for every new upload. Listing metadata can be embedded in `gratux
 
 ## Admin panel
 
-- `/admin` – stats, upload form, extension list
+- `/admin` – stats, upload form, extension list, pending submission count
+- `/admin/submissions` – review queue: download the pending `.gxpkg`, inspect it, then approve & publish or reject
 - `/admin/extensions/<id>` – listing metadata, publish/verify toggles, yank / restore / delete releases, delete extension
 - Auth: one shared password, HMAC-signed httpOnly session cookie (12 h), CSRF origin check on admin API writes.
 - Uploads through the admin panel are limited to 4.4 MB (Vercel serverless request-body limit).
   Use `npm run import:bundled` or the R2 dashboard for bigger packages; the app accepts up to 32 MB.
+
+## Community submissions
+
+Anyone can send a package from `/submit`. The upload is validated with the same
+rules as the app and stored under `submissions/` in R2 as **pending**. It never
+appears in the public registry until an admin reviews it in `/admin/submissions`:
+
+- **Approve & publish** re-validates the bytes, publishes the release, and deletes the pending copy.
+- **Reject** deletes the pending copy and records the review note.
+
+A `.gxpkg` is a plain zip archive, so the reviewer can download it and open
+`gratux.json` plus the source files with any zip tool. A pending upload keeps the
+submitter's IP only as a salted SHA-256 hash, used for rate limiting.
 
 ## API
 
@@ -117,6 +131,9 @@ bump `version` for every new upload. Listing metadata can be embedded in `gratux
 | `GET /api/v1/registry?q=&category=` | Registry (ETag, `s-maxage=60`) |
 | `GET /api/v1/extensions/<id>` | One registry entry |
 | `GET /api/v1/packages/<id>/<version>.gxpkg` | Download (`.gxp` also accepted) |
+| `POST /api/v1/submissions` | Public multipart submission: `file`, `submittedBy`, `contact`, `notes` |
 | `POST /api/admin/upload` | multipart: `file` (`.gxpkg`/`.gxp`), `notes`, `categories`, `publish` |
 | `PATCH/DELETE /api/admin/extensions/<id>` | Listing metadata / delete |
 | `PATCH/DELETE /api/admin/extensions/<id>/releases/<version>` | Yank, restore, delete |
+| `PATCH /api/admin/submissions/<id>` | Review: `{ action: "approve" \| "reject", reviewNote?, notes? }` |
+| `GET /api/admin/submissions/<id>/package` | Download the pending package (admin only) |

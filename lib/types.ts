@@ -34,6 +34,42 @@ export interface ExtensionRecord {
   releases: ReleaseRecord[];
 }
 
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+/** One package submitted by a user and waiting for admin review. */
+export interface SubmissionRecord {
+  id: string;
+  status: SubmissionStatus;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string;
+  reviewNote: string;
+  submittedBy: string;
+  contact: string;
+  notes: string;
+  packageId: string;
+  packageVersion: string;
+  publisher: string;
+  name: string;
+  description: string;
+  longDescription: string;
+  categories: string[];
+  icon: string;
+  repository: string;
+  hash: string;
+  size: number;
+  type: ExtensionKind;
+  sdk: string;
+  permissions: string[];
+  fileCount: number;
+  warnings: string[];
+  /** R2 URL or "local:<path>" while the submission is pending. */
+  packageRef: string;
+  /** Set after approval. */
+  extensionId: string;
+  releaseVersion: string;
+}
+
 /** Shape read by the app's LocalAssetRegistryProvider.parse. */
 export interface RegistryRelease {
   version: string;

@@ -32,6 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <section className="hero">
         <h1>Extensions for Gratux</h1>
         <p>Browse extensions and install them from the Extensions page inside the Gratux app. Packages are checksum-verified before anything is extracted.</p>
+        <p><Link className="btn ghost" href="/submit">Submit your extension</Link></p>
         <form className="search" action="/" method="get">
           <input type="search" name="q" defaultValue={q} placeholder="Search extensions" aria-label="Search extensions" />
           <select name="category" defaultValue={category} aria-label="Category" style={{ width: "auto" }}>
