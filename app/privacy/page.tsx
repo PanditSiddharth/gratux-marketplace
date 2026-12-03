@@ -21,18 +21,19 @@ export default function PrivacyPage() {
         <p>
           Gratux is an offline-first Android development environment. This policy
           explains what the app and the <code>gratux.studic.in</code> marketplace do
-          with your data. In short: Gratux has no account system, no analytics, no
-          advertising and no server of its own that stores your source code,
-          terminal output or workspace files. Everything you edit or run stays on
-          your device unless you explicitly send it somewhere, for example to an AI
-          provider you configure yourself or to the package mirrors that{" "}
-          <code>sid</code> downloads from.
+          with your data. In short: Gratux has no account system, no analytics and
+          no server of its own that stores your source code, terminal output or
+          workspace files. The app may show ads from third-party advertising
+          partners to support development, as described in section 7. Everything you
+          edit or run stays on your device unless you explicitly send it somewhere,
+          for example to an AI provider you configure yourself or to the package
+          mirrors that <code>sid</code> downloads from.
         </p>
 
         <h2>1. Data Gratux does not collect</h2>
         <ul>
           <li>No account, name, e-mail address or phone number is required to use the app.</li>
-          <li>No analytics, crash-reporting SDK, advertising SDK or tracking identifier is included in the app.</li>
+          <li>No analytics or crash-reporting SDK is included in the app. Ads, when enabled, are served by the third-party advertising partners described in section 7.</li>
           <li>Gratux does not operate a backend that receives your source code, terminal output or workspace files.</li>
         </ul>
 
@@ -71,6 +72,7 @@ export default function PrivacyPage() {
           <li>the first-run setup downloads the Termux bootstrap archive and verifies its SHA-256 checksum;</li>
           <li>the Extensions page loads the catalogue from the Gratux marketplace and downloads the extensions you choose to install;</li>
           <li>the AI assistant sends your prompt, and any file or terminal context you attach to it, to the provider you selected;</li>
+          <li>the app may request ads and ad measurement data from its advertising partner;</li>
           <li>language servers may download their own components;</li>
           <li>extensions may access the network only if they declare and you grant the network permission.</li>
         </ul>
@@ -98,7 +100,25 @@ export default function PrivacyPage() {
           store that traffic. Inline autocomplete works the same way.
         </p>
 
-        <h2>7. Marketplace website</h2>
+        <h2>7. Advertising</h2>
+        <p>
+          Gratux may display ads to support development. Ads are provided by
+          third-party advertising partners. Those partners may collect or receive
+          device identifiers (including the Android advertising ID), IP address,
+          approximate location inferred from the IP address, app interaction and ad
+          performance data in order to serve, measure and limit ads. Gratux itself
+          does not sell your files, source code, terminal output or AI prompts to
+          advertisers.
+        </p>
+        <p>
+          Where required by law, the app asks for consent before using personalized
+          advertising, and you can change that choice later in the app or in Android
+          settings. You can reset or delete your advertising ID in Android Settings
+          &gt; Privacy &gt; Ads. The ad partner&apos;s own privacy policy, linked from
+          the consent screen or the app, explains its practices in more detail.
+        </p>
+
+        <h2>8. Marketplace website</h2>
         <p>
           The <code>gratux.studic.in</code> marketplace publishes extension listings
           and, when available, signed APKs. It does not use analytics or advertising.
@@ -109,32 +129,33 @@ export default function PrivacyPage() {
           public by design.
         </p>
 
-        <h2>8. Children</h2>
+        <h2>9. Children</h2>
         <p>
           Gratux is a developer tool intended for users aged 13 and older and is not
           directed at children.
         </p>
 
-        <h2>9. Your choices and data deletion</h2>
+        <h2>10. Your choices and data deletion</h2>
         <p>
           You can delete individual files, chat history and extension data inside the
           app. Uninstalling Gratux deletes the app&apos;s private storage, including
           the Linux userland and settings. Data you saved outside app storage, for
           example a project folder on shared storage, remains yours and is not
-          touched by uninstall.
+          touched by uninstall. You can also opt out of personalized advertising in
+          the app or Android settings, and reset or delete your advertising ID.
         </p>
         <p>
           For marketplace submissions, contact <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a>{" "}
           to request deletion of a pending submission or its contact details.
         </p>
 
-        <h2>10. Changes</h2>
+        <h2>11. Changes</h2>
         <p>
           Material changes to this policy will be published with a new app release
           and noted in the release notes.
         </p>
 
-        <h2>11. Contact</h2>
+        <h2>12. Contact</h2>
         <p>
           Questions about this policy:{" "}
           <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a>
