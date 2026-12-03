@@ -66,8 +66,13 @@ export default function SdkDocs() {
           <section className="docs-section" id="quickstart">
             <h2>Quick start</h2>
             <p>
-              The SDK is currently distributed from GitHub rather than npm. Clone it
-              to use the TypeScript types, templates, validator, and sample extensions.
+              Install the published SDK in your extension project for TypeScript types
+              and editor autocomplete:
+            </p>
+            <pre className="docs-code"><code>{`npm install --save-dev @gratux/sdk esbuild`}</code></pre>
+            <p>
+              The GitHub repository includes starter templates, a package validator,
+              and working samples. Clone it if you want to build or contribute to the SDK:
             </p>
             <pre className="docs-code"><code>{`git clone https://github.com/PanditSiddharth/gratux-sdk.git
 cd gratux-sdk
