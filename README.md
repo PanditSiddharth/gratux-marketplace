@@ -52,6 +52,7 @@ edition itself is published through Google Play; its source is
 - `GET /api/v1/apps` — JSON list with absolute download URLs
 - `GET /api/v1/apps/<id>/<version>/download` — counts the download and redirects to R2
 - `npm run publish:app -- --apk /path/to/app.apk --id gratux-pro --notes "What changed"`
+- Add `--source-url <public repository>` only when the published build has public source.
 
 The publishing command verifies the APK with `aapt` and `apksigner`, rejects a
 changed signing certificate or duplicate `versionCode`, and uploads the bytes

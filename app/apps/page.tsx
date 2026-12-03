@@ -32,6 +32,12 @@ export default async function AppsPage() {
           unrestricted environment (no storage limits, exec from app storage) are published here
           as signed APKs, outside the store.
         </p>
+        <p className="row">
+          <a className="btn ghost" href="https://github.com/PanditSiddharth/gratux" rel="noopener noreferrer">
+            Play edition source ↗
+          </a>
+          <Link className="btn ghost" href="/privacy">Privacy policy</Link>
+        </p>
       </section>
 
       {problem && <div className="notice error">Could not load the app list: {problem}</div>}

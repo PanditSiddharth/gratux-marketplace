@@ -164,7 +164,9 @@ async function main() {
     longDescription: argValue("--long-description") ||
       "Gratux Pro combines a VS Code-inspired editor and file explorer with a real Termux-compatible Linux environment. Install languages and packages, use the terminal, extensions, Git, language servers and AI providers on your Android device.\n\nThis website edition targets API 28 so its Linux binaries can execute from app-private storage. It is distributed outside Google Play; the separate Play edition uses a restricted linker-launch model.",
     license: argValue("--license") || "",
-    sourceUrl: argValue("--source-url") || "https://github.com/PanditSiddharth/gratux",
+    // The unrestricted Pro source is private; pass --source-url only when a
+    // public source repository exists for the build being published.
+    sourceUrl: argValue("--source-url") || "",
     categories: argValue("--categories") || "Development, IDE, Terminal, Productivity",
     icon: argValue("--icon") || "",
   });
