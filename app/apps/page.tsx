@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Apps",
-  description: "Download Gratux builds that are distributed outside Google Play.",
+  description: "Gratux editions: the safe Google Play build and the unrestricted Pro APK.",
 };
 
 export default async function AppsPage() {

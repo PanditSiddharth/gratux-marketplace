@@ -57,7 +57,8 @@ edition itself is published through Google Play; its source is
 
 A listing can be APK-backed, store-only (`playStoreUrl` set, no releases), or
 both. The Play edition uses the green icon and a Google Play button; the
-unrestricted Pro edition uses the red/orange icon and an APK download.
+unrestricted Pro edition uses the red/orange icon and an APK download. The Play
+edition is GPL-3.0-only; the Pro APK is a separate proprietary listing.
 
 The publishing command verifies the APK with `aapt` and `apksigner`, rejects a
 changed signing certificate or duplicate `versionCode`, and uploads the bytes

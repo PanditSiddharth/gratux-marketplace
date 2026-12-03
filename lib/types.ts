@@ -97,11 +97,7 @@ export interface RegistryEntry {
   repository: string;
 }
 
-/**
- * One APK release of a Gratux app (not an extension). The Play edition lives on
- * Google Play; this is how the unrestricted Gratux Pro build is distributed
- * outside the store.
- */
+/** One APK release of a Gratux app edition (not an extension). */
 export interface AppRelease {
   version: string;
   versionCode: number;
