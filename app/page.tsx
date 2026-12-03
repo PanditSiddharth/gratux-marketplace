@@ -32,7 +32,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <section className="hero">
         <h1>Extensions for Gratux</h1>
         <p>Browse extensions and install them from the Extensions page inside the Gratux app. Packages are checksum-verified before anything is extracted.</p>
-        <p><Link className="btn ghost" href="/submit">Submit your extension</Link></p>
+        <p className="row">
+          <Link className="btn ghost" href="/submit">Submit your extension</Link>
+          <Link className="btn ghost" href="/docs">SDK documentation</Link>
+        </p>
         <form className="search" action="/" method="get">
           <input type="search" name="q" defaultValue={q} placeholder="Search extensions" aria-label="Search extensions" />
           <select name="category" defaultValue={category} aria-label="Category" style={{ width: "auto" }}>
@@ -77,7 +80,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       </div>
 
       <footer style={{ marginTop: 48 }}>
-        gratux.studic.in · <Link href="/api/v1/registry">registry.json</Link>
+        gratux.studic.in · <Link href="/api/v1/registry">registry.json</Link> ·{" "}
+        <Link href="/docs">SDK docs</Link>
       </footer>
     </main>
   );

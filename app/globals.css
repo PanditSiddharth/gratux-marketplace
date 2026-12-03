@@ -132,4 +132,29 @@ th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: u
 .long { white-space: pre-wrap; }
 .install { font-family: var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; word-break: break-all; }
 footer { color: var(--muted); font-size: 0.82rem; padding: 24px 0 40px; border-top: 1px solid var(--line); }
+.docs-page { max-width: 1120px; padding-left: 20px; padding-right: 20px; }
+.docs-hero { padding: 36px 0 28px; }
+.docs-hero h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.docs-hero > p:not(.docs-eyebrow) { color: var(--muted); max-width: 66ch; }
+.docs-eyebrow { color: var(--accent); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; }
+.docs-toc { display: flex; gap: 18px; overflow-x: auto; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.docs-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 34px; padding-top: 24px; }
+.docs-sidebar { position: sticky; top: 20px; align-self: start; display: grid; gap: 8px; font-size: 0.86rem; }
+.docs-sidebar strong { margin-bottom: 4px; }
+.docs-sidebar a { color: var(--muted); }
+.docs-content { min-width: 0; }
+.docs-section { padding: 20px 0 26px; border-bottom: 1px solid var(--line); scroll-margin-top: 20px; }
+.docs-section h2 { font-size: 1.35rem; }
+.docs-section p { color: var(--muted); max-width: 78ch; }
+.docs-code { overflow-x: auto; margin: 14px 0 18px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: #141416; color: #e4e4e7; font: 0.84rem/1.6 var(--mono); }
+.docs-code code { font: inherit; white-space: pre; }
+.docs-api-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 16px 0; }
+.docs-api-item { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.docs-api-item > code { color: var(--accent); font-weight: 700; }
+.docs-api-item p { margin: 6px 0 0; font-size: 0.86rem; }
 @media (max-width: 560px) { .hide-sm { display: none; } }
+@media (max-width: 720px) {
+  .docs-layout { grid-template-columns: minmax(0, 1fr); }
+  .docs-sidebar { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .docs-sidebar strong { grid-column: 1 / -1; }
+}
