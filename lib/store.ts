@@ -147,6 +147,7 @@ function toAppRecord(doc: AppDocument & { _id?: unknown }): AppRecord {
   return {
     ...record,
     certificateSha256: record.certificateSha256 ?? "",
+    playStoreUrl: record.playStoreUrl ?? "",
     categories: record.categories ?? [],
     releases: (record.releases ?? []).map((release) => ({
       ...release,

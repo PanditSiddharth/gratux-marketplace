@@ -134,6 +134,8 @@ export interface AppRecord {
   certificateSha256: string;
   license: string;
   sourceUrl: string;
+  /** Google Play listing URL for store-distributed editions; empty for APK-only. */
+  playStoreUrl: string;
   categories: string[];
   icon: string;
   published: boolean;

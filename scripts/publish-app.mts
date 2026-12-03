@@ -167,6 +167,7 @@ async function main() {
     // The unrestricted Pro source is private; pass --source-url only when a
     // public source repository exists for the build being published.
     sourceUrl: argValue("--source-url") || "",
+    playStoreUrl: argValue("--play-store-url") || "",
     categories: argValue("--categories") || "Development, IDE, Terminal, Productivity",
     icon: argValue("--icon") || "",
   });

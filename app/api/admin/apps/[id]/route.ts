@@ -49,6 +49,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     if ("license" in body) record.license = text(body.license, 120);
     if ("categories" in body) record.categories = normalizeCategories(body.categories);
     if ("sourceUrl" in body) record.sourceUrl = httpUrl(text(body.sourceUrl, 500), "Source URL");
+    if ("playStoreUrl" in body) record.playStoreUrl = httpUrl(text(body.playStoreUrl, 500), "Play Store URL");
     if ("icon" in body) {
       const icon = text(body.icon, 2000);
       record.icon = /^data:image\/(?:png|gif|jpeg|webp|svg\+xml);/i.test(icon)

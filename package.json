@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-transform-types scripts/selftest.mts",
     "import:bundled": "node --experimental-transform-types scripts/import-bundled.mts",
-    "publish:app": "node --experimental-transform-types scripts/publish-app.mts"
+    "publish:app": "node --experimental-transform-types scripts/publish-app.mts",
+    "publish:store-app": "node --experimental-transform-types scripts/publish-store-app.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1183.0",

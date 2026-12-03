@@ -27,7 +27,7 @@ export default async function AppPage({ params }: Props) {
   if (!record || !record.published) notFound();
   const releases = activeAppReleases(record);
   const latest = releases[0];
-  if (!latest) notFound();
+  if (!latest && !record.playStoreUrl) notFound();
 
   const downloads = (await getAppDownloads([record.id]).catch((): Record<string, number> => ({})))[record.id] ?? 0;
   const base = siteUrl();
@@ -49,11 +49,20 @@ export default async function AppPage({ params }: Props) {
       </div>
 
       <div className="row" style={{ marginBottom: 18 }}>
-        <span className="tag">v{latest.version} ({latest.versionCode})</span>
-        <span className="tag">Android API {latest.minSdk}+</span>
-        <span className="tag">{formatSize(latest.size)}</span>
-        <span className="tag">{latest.abis.length ? latest.abis.join(" · ") : "Universal APK"}</span>
-        <span className="tag">{downloads.toLocaleString("en-US")} downloads</span>
+        {latest ? (
+          <>
+            <span className="tag">v{latest.version} ({latest.versionCode})</span>
+            <span className="tag">Android API {latest.minSdk}+</span>
+            <span className="tag">{formatSize(latest.size)}</span>
+            <span className="tag">{latest.abis.length ? latest.abis.join(" · ") : "Universal APK"}</span>
+            <span className="tag">{downloads.toLocaleString("en-US")} downloads</span>
+          </>
+        ) : (
+          <>
+            <span className="tag ok">Google Play</span>
+            <span className="tag">Safe edition</span>
+          </>
+        )}
         {record.categories.map((c) => (
           <span key={c} className="tag">{c}</span>
         ))}
@@ -64,54 +73,83 @@ export default async function AppPage({ params }: Props) {
         <p>{record.description || "No description."}</p>
         {record.longDescription && <p className="long">{record.longDescription}</p>}
         <p className="row">
-          <a className="btn" href={appDownloadUrl(base, record.id, latest.version)}>
-            Download APK ({formatSize(latest.size)})
-          </a>
+          {latest && (
+            <a className="btn" href={appDownloadUrl(base, record.id, latest.version)}>
+              Download APK ({formatSize(latest.size)})
+            </a>
+          )}
+          {record.playStoreUrl && (
+            <a className="btn" href={record.playStoreUrl} rel="noopener noreferrer">
+              Get it on Google Play ↗
+            </a>
+          )}
           {record.sourceUrl && (
             <a className="btn ghost" href={record.sourceUrl} rel="noopener noreferrer">Source code ↗</a>
           )}
         </p>
       </div>
 
-      <div className="panel">
-        <h2>Install</h2>
-        <p>
-          Requires Android API {latest.minSdk} or newer. Android will ask you to allow installs from
-          this browser or file manager. Verify both digests before installing:
-        </p>
-        <p style={{ marginBottom: 6 }}><b>APK SHA-256</b></p>
-        <div className="install">{latest.hash}</div>
-        <p style={{ marginBottom: 6, marginTop: 14 }}><b>Signing certificate SHA-256</b></p>
-        <div className="install">{latest.certificateSha256 || record.certificateSha256 || "Not available for this legacy release"}</div>
-        <p style={{ color: "var(--muted)" }}>
-          Gratux Play and Gratux Pro use the same application id and cannot be installed side by side.
-          Their distribution signatures can also differ. Back up your workspace first; if Android rejects
-          an update, uninstall the other edition before installing this APK. Uninstalling erases app-private
-          files, installed Linux packages, settings and credentials.
-        </p>
-      </div>
-
-      <div className="panel">
-        <h2>Versions</h2>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Version</th><th>Code</th><th>Date</th><th>Size</th><th>Notes</th></tr>
-            </thead>
-            <tbody>
-              {releases.map((r) => (
-                <tr key={r.version}>
-                  <td><a href={appDownloadUrl(base, record.id, r.version)}>{r.version}</a><div className="mono" style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{r.hash}</div></td>
-                  <td>{r.versionCode}</td>
-                  <td>{r.date}</td>
-                  <td>{formatSize(r.size)}</td>
-                  <td>{r.notes || "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {latest ? (
+        <div className="panel">
+          <h2>Install</h2>
+          <p>
+            Requires Android API {latest.minSdk} or newer. Android will ask you to allow installs from
+            this browser or file manager. Verify both digests before installing:
+          </p>
+          <p style={{ marginBottom: 6 }}><b>APK SHA-256</b></p>
+          <div className="install">{latest.hash}</div>
+          <p style={{ marginBottom: 6, marginTop: 14 }}><b>Signing certificate SHA-256</b></p>
+          <div className="install">{latest.certificateSha256 || record.certificateSha256 || "Not available for this legacy release"}</div>
+          <p style={{ color: "var(--muted)" }}>
+            Gratux Play and Gratux Pro use the same application id and cannot be installed side by side.
+            Their distribution signatures can also differ. Back up your workspace first; if Android rejects
+            an update, uninstall the other edition before installing this APK. Uninstalling erases app-private
+            files, installed Linux packages, settings and credentials.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="panel">
+          <h2>Install</h2>
+          <p>
+            This is the Play Store edition. Install and update it through Google Play so Android can
+            verify the package and deliver updates.
+          </p>
+          <p>
+            <a className="btn" href={record.playStoreUrl} rel="noopener noreferrer">
+              Get it on Google Play ↗
+            </a>
+          </p>
+          <p style={{ color: "var(--muted)" }}>
+            The Play edition and Gratux Pro use the same application id and cannot be installed side by
+            side. Back up your workspace before switching editions; uninstalling erases app-private files,
+            installed Linux packages, settings and credentials.
+          </p>
+        </div>
+      )}
+
+      {releases.length > 0 && (
+        <div className="panel">
+          <h2>Versions</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Version</th><th>Code</th><th>Date</th><th>Size</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                {releases.map((r) => (
+                  <tr key={r.version}>
+                    <td><a href={appDownloadUrl(base, record.id, r.version)}>{r.version}</a><div className="mono" style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{r.hash}</div></td>
+                    <td>{r.versionCode}</td>
+                    <td>{r.date}</td>
+                    <td>{formatSize(r.size)}</td>
+                    <td>{r.notes || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {record.license && (
         <p style={{ color: "var(--muted)" }}>License: {record.license}</p>

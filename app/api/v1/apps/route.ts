@@ -7,9 +7,10 @@ export const dynamic = "force-dynamic";
 /**
  * GET /api/v1/apps
  *
- * Lists the apps distributed outside Google Play (currently the unrestricted
- * Gratux Pro build), newest release first, with absolute APK URLs. The bytes
- * live in Cloudflare R2; the download endpoint only counts and redirects.
+ * Lists published app editions. APK editions include their newest release and
+ * absolute download URL; store-only editions include `playStoreUrl` and no APK
+ * release. APK bytes live in Cloudflare R2; the download endpoint only counts
+ * and redirects.
  */
 export async function GET(req: Request) {
   try {
@@ -20,7 +21,7 @@ export async function GET(req: Request) {
     const apps = records.flatMap((record) => {
       const releases = activeAppReleases(record);
       const latest = releases[0];
-      if (!latest) return [];
+      if (!latest && !record.playStoreUrl) return [];
       return [
         {
           id: record.id,
@@ -30,18 +31,19 @@ export async function GET(req: Request) {
           packageId: record.packageId,
           license: record.license,
           sourceUrl: record.sourceUrl,
+          playStoreUrl: record.playStoreUrl,
           categories: record.categories,
           downloads: downloads[record.id] ?? 0,
-          version: latest.version,
-          versionCode: latest.versionCode,
-          size: latest.size,
-          hash: latest.hash,
-          minSdk: latest.minSdk,
-          targetSdk: latest.targetSdk,
-          abis: latest.abis,
-          notes: latest.notes,
-          date: latest.date,
-          download: appDownloadUrl(base, record.id, latest.version),
+          version: latest?.version ?? "",
+          versionCode: latest?.versionCode ?? 0,
+          size: latest?.size ?? 0,
+          hash: latest?.hash ?? "",
+          minSdk: latest?.minSdk ?? 0,
+          targetSdk: latest?.targetSdk ?? 0,
+          abis: latest?.abis ?? [],
+          notes: latest?.notes ?? "",
+          date: latest?.date ?? "",
+          download: latest ? appDownloadUrl(base, record.id, latest.version) : record.playStoreUrl,
           releases: releases.map((r) => ({
             version: r.version,
             versionCode: r.versionCode,

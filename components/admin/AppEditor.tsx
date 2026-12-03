@@ -14,6 +14,7 @@ interface Props {
     categories: string[];
     icon: string;
     sourceUrl: string;
+    playStoreUrl: string;
     license: string;
     published: boolean;
   };
@@ -103,6 +104,11 @@ export function AppEditor({ id, initial, categorySuggestions }: Props) {
       <div className="field">
         <label htmlFor="app-source">Source URL</label>
         <input id="app-source" type="url" value={fields.sourceUrl} onChange={(event) => update("sourceUrl", event.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="app-play-store">Google Play URL</label>
+        <input id="app-play-store" type="url" value={fields.playStoreUrl} onChange={(event) => update("playStoreUrl", event.target.value)} placeholder="https://play.google.com/store/apps/details?id=…" />
+        <small style={{ color: "var(--muted)" }}>Set this for a store-only edition; it can be published without an APK release.</small>
       </div>
       <div className="field">
         <label htmlFor="app-license">License</label>

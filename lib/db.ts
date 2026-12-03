@@ -152,6 +152,7 @@ const appSchema = new Schema<AppDocument>(
     certificateSha256: { type: String, default: "" },
     license: { type: String, default: "" },
     sourceUrl: { type: String, default: "" },
+    playStoreUrl: { type: String, default: "" },
     categories: { type: [String], default: [] },
     icon: { type: String, default: "" },
     published: { type: Boolean, default: true },

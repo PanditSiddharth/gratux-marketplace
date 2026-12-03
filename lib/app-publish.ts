@@ -29,6 +29,7 @@ export interface PublishAppOptions {
   longDescription?: string;
   license?: string;
   sourceUrl?: string;
+  playStoreUrl?: string;
   categories?: unknown;
   icon?: string;
 }
@@ -173,6 +174,7 @@ export async function publishAppApk(
       certificateSha256: details.certificateSha256,
       license: text(options.license, 120),
       sourceUrl: validHttpUrl(text(options.sourceUrl, 500), "Source URL"),
+      playStoreUrl: validHttpUrl(text(options.playStoreUrl, 500), "Play Store URL"),
       categories: normalizeCategories(options.categories),
       icon: validIcon(text(options.icon, 2000)),
       published: options.publish !== false,

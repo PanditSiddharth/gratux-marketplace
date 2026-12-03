@@ -49,10 +49,15 @@ edition itself is published through Google Play; its source is
 
 - `/apps` — public app list
 - `/apps/<id>` — release history, APK SHA-256 and signing-certificate SHA-256
-- `GET /api/v1/apps` — JSON list with absolute download URLs
+- `GET /api/v1/apps` — JSON list with absolute download URLs and `playStoreUrl`
 - `GET /api/v1/apps/<id>/<version>/download` — counts the download and redirects to R2
 - `npm run publish:app -- --apk /path/to/app.apk --id gratux-pro --notes "What changed"`
 - Add `--source-url <public repository>` only when the published build has public source.
+- `npm run publish:store-app -- --id gratux --play-store-url "https://play.google.com/store/apps/details?id=com.gratux" --icon "https://gratux.studic.in/gratux/icon-512.png"` — create or update a store-only listing with no APK release.
+
+A listing can be APK-backed, store-only (`playStoreUrl` set, no releases), or
+both. The Play edition uses the green icon and a Google Play button; the
+unrestricted Pro edition uses the red/orange icon and an APK download.
 
 The publishing command verifies the APK with `aapt` and `apksigner`, rejects a
 changed signing certificate or duplicate `versionCode`, and uploads the bytes

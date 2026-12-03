@@ -28,9 +28,9 @@ export default async function AppsPage() {
       <section className="hero">
         <h1>Gratux apps</h1>
         <p>
-          The Play edition of Gratux is distributed through Google Play. Builds that need an
-          unrestricted environment (no storage limits, exec from app storage) are published here
-          as signed APKs, outside the store.
+          The green <b>Gratux</b> Play edition is the safe, store-distributed build. The red
+          <b> Gratux Pro</b> edition is the unrestricted power-user build (no storage limits,
+          exec from app storage) and is published here as a signed APK, outside the store.
         </p>
         <p className="row">
           <a className="btn ghost" href="https://github.com/PanditSiddharth/gratux" rel="noopener noreferrer">
@@ -48,9 +48,8 @@ export default async function AppsPage() {
 
       <div className="grid">
         {apps.map((record) => {
-          const releases = activeAppReleases(record);
-          const latest = releases[0];
-          if (!latest) return null;
+          const latest = activeAppReleases(record)[0];
+          if (!latest && !record.playStoreUrl) return null;
           return (
             <Link key={record.id} href={`/apps/${encodeURIComponent(record.id)}`} className="card">
               <div className="row">
@@ -59,7 +58,7 @@ export default async function AppsPage() {
                   <h3>{record.name}</h3>
                   <span className="mono" style={{ color: "var(--muted)" }}>{record.packageId}</span>
                 </div>
-                <span className="tag ok" style={{ marginLeft: "auto" }}>APK</span>
+                <span className="tag ok" style={{ marginLeft: "auto" }}>{latest ? "APK" : "Google Play"}</span>
               </div>
               <p className="desc">{record.description || "No description."}</p>
               <div className="row">
@@ -68,8 +67,17 @@ export default async function AppsPage() {
                 ))}
               </div>
               <div className="meta">
-                <span>v{latest.version} ({latest.versionCode})</span>
-                <span>{(downloads[record.id] ?? 0).toLocaleString("en-US")} downloads</span>
+                {latest ? (
+                  <>
+                    <span>v{latest.version} ({latest.versionCode})</span>
+                    <span>{(downloads[record.id] ?? 0).toLocaleString("en-US")} downloads</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Google Play edition</span>
+                    <span>Safe build</span>
+                  </>
+                )}
               </div>
             </Link>
           );

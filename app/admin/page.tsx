@@ -71,16 +71,17 @@ export default async function AdminPage() {
               <tbody>
                 {apps.map((app) => {
                   const latest = activeAppReleases(app)[0];
+                  const live = Boolean(latest || app.playStoreUrl);
                   return (
                     <tr key={app.id}>
                       <td>
                         <Link href={`/admin/apps/${encodeURIComponent(app.id)}`}><b>{app.name}</b></Link>
                         <div className="mono" style={{ color: "var(--muted)" }}>{app.packageId}</div>
                       </td>
-                      <td>{latest ? `${latest.version} (${latest.versionCode})` : "—"}</td>
+                      <td>{latest ? `${latest.version} (${latest.versionCode})` : app.playStoreUrl ? "Google Play" : "—"}</td>
                       <td>{(appDownloads[app.id] ?? 0).toLocaleString("en-US")}</td>
-                      <td><span className={app.published && latest ? "tag ok" : "tag warn"}>
-                        {app.published ? (latest ? "Published" : "No live release") : "Draft"}
+                      <td><span className={app.published && live ? "tag ok" : "tag warn"}>
+                        {app.published ? (live ? "Published" : "No live release") : "Draft"}
                       </span></td>
                     </tr>
                   );

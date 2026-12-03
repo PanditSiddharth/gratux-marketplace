@@ -44,6 +44,7 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
           categories: record.categories,
           icon: record.icon,
           sourceUrl: record.sourceUrl,
+          playStoreUrl: record.playStoreUrl,
           license: record.license,
           published: record.published,
         }}
