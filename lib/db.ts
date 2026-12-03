@@ -1,5 +1,5 @@
 import mongoose, { Schema, type Model } from "mongoose";
-import type { ExtensionKind, ExtensionRecord, ReleaseRecord, SubmissionRecord, SubmissionStatus } from "./types.ts";
+import type { AppRecord, AppRelease, ExtensionKind, ExtensionRecord, ReleaseRecord, SubmissionRecord, SubmissionStatus } from "./types.ts";
 
 /**
  * MongoDB (Mongoose) connection for the marketplace metadata store.
@@ -115,6 +115,58 @@ submissionSchema.index({ packageId: 1, packageVersion: 1, status: 1 });
 export const SubmissionModel: Model<SubmissionDocument> =
   (mongoose.models.Submission as Model<SubmissionDocument> | undefined) ??
   mongoose.model<SubmissionDocument>("Submission", submissionSchema);
+
+// ------------------------------------------------------------------ apps
+
+const appReleaseSchema = new Schema<AppRelease>(
+  {
+    version: { type: String, required: true },
+    versionCode: { type: Number, required: true, min: 0 },
+    hash: { type: String, required: true },
+    size: { type: Number, required: true, min: 0 },
+    blobUrl: { type: String, required: true },
+    certificateSha256: { type: String, default: "" },
+    date: { type: String, required: true },
+    notes: { type: String, default: "" },
+    minSdk: { type: Number, default: 0 },
+    targetSdk: { type: Number, default: 0 },
+    abis: { type: [String], default: [] },
+    yanked: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+
+/** Stored app document: the public AppRecord plus the download counter. */
+export interface AppDocument extends AppRecord {
+  downloads: number;
+}
+
+const appSchema = new Schema<AppDocument>(
+  {
+    id: { type: String, required: true, unique: true },
+    name: { type: String, required: true },
+    publisher: { type: String, default: "" },
+    description: { type: String, default: "" },
+    longDescription: { type: String, default: "" },
+    packageId: { type: String, default: "" },
+    certificateSha256: { type: String, default: "" },
+    license: { type: String, default: "" },
+    sourceUrl: { type: String, default: "" },
+    categories: { type: [String], default: [] },
+    icon: { type: String, default: "" },
+    published: { type: Boolean, default: true },
+    createdAt: { type: String, required: true },
+    updatedAt: { type: String, required: true },
+    releases: { type: [appReleaseSchema], default: [] },
+    downloads: { type: Number, default: 0, min: 0 },
+  },
+  { collection: "apps", id: false, versionKey: false },
+);
+
+export const AppModel: Model<AppDocument> =
+  (mongoose.models.App as Model<AppDocument> | undefined) ??
+  mongoose.model<AppDocument>("App", appSchema);
+
 
 interface MongooseCache {
   conn: typeof mongoose | null;

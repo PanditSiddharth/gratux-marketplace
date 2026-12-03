@@ -105,6 +105,10 @@ export default async function ExtensionPage({ params }: Props) {
           </table>
         </div>
       </div>
+
+      <footer style={{ marginTop: 32 }}>
+        <Link href="/">Extensions</Link> · <Link href="/privacy">Privacy</Link>
+      </footer>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { compareVersions, PACKAGE_EXTENSION } from "./gratux.ts";
-import type { ExtensionRecord, RegistryEntry } from "./types.ts";
+import type { AppRecord, ExtensionRecord, RegistryEntry } from "./types.ts";
 
 /**
  * Public base URL used for absolute package links. Set SITE_URL on Vercel so
@@ -60,4 +60,14 @@ export function toRegistryEntry(record: ExtensionRecord, downloads: number, base
       date: r.date,
     })),
   };
+}
+
+/** Absolute APK download URL for a listed app release. */
+export function appDownloadUrl(base: string, id: string, version: string): string {
+  return `${base.replace(/\/+$/, "")}/api/v1/apps/${encodeURIComponent(id)}/${encodeURIComponent(version)}/download`;
+}
+
+/** App releases visible to users: not yanked, highest versionCode first. */
+export function activeAppReleases(record: AppRecord) {
+  return record.releases.filter((r) => !r.yanked).sort((a, b) => b.versionCode - a.versionCode);
 }

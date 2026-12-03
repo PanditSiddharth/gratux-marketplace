@@ -1,7 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { connectMongo, ExtensionModel, hasMongoUri, type ExtensionDocument } from "./db.ts";
-import type { ExtensionRecord } from "./types.ts";
+import { connectMongo, AppModel, ExtensionModel, hasMongoUri, type AppDocument, type ExtensionDocument } from "./db.ts";
+import type { AppRecord, ExtensionRecord } from "./types.ts";
 
 /**
  * Metadata store.
@@ -16,6 +16,8 @@ import type { ExtensionRecord } from "./types.ts";
 interface LocalDb {
   ext: Record<string, ExtensionRecord>;
   downloads: Record<string, number>;
+  apps?: Record<string, AppRecord>;
+  appDownloads?: Record<string, number>;
 }
 
 const LOCAL_FILE = path.join(process.cwd(), ".data", "db.json");
@@ -137,3 +139,93 @@ export async function incrementDownloads(id: string): Promise<void> {
 }
 
 const byName = (a: ExtensionRecord, b: ExtensionRecord) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+
+// --------------------------------------------------------------------- apps
+
+function toAppRecord(doc: AppDocument & { _id?: unknown }): AppRecord {
+  const { _id: _ignoredId, downloads: _ignoredDownloads, ...record } = doc;
+  return {
+    ...record,
+    certificateSha256: record.certificateSha256 ?? "",
+    categories: record.categories ?? [],
+    releases: (record.releases ?? []).map((release) => ({
+      ...release,
+      certificateSha256: release.certificateSha256 ?? record.certificateSha256 ?? "",
+      abis: release.abis ?? [],
+    })),
+  };
+}
+
+export async function listApps(): Promise<AppRecord[]> {
+  if (!useMongo()) return Object.values((await readLocal()).apps ?? {}).sort(byAppName);
+  await connectMongo();
+  const docs = await AppModel.find().exec();
+  return docs
+    .map((doc) => toAppRecord(doc.toObject() as AppDocument & { _id?: unknown }))
+    .sort(byAppName);
+}
+
+export async function getApp(id: string): Promise<AppRecord | null> {
+  if (!useMongo()) return (await readLocal()).apps?.[id] ?? null;
+  await connectMongo();
+  const doc = await AppModel.findOne({ id }).exec();
+  return doc ? toAppRecord(doc.toObject() as AppDocument & { _id?: unknown }) : null;
+}
+
+export async function saveApp(record: AppRecord): Promise<void> {
+  if (!useMongo()) {
+    const db = await readLocal();
+    db.apps = { ...(db.apps ?? {}), [record.id]: record };
+    await writeLocal(db);
+    return;
+  }
+  await connectMongo();
+  await AppModel.updateOne(
+    { id: record.id },
+    { $set: record },
+    { upsert: true, runValidators: true },
+  ).exec();
+}
+
+export async function deleteApp(id: string): Promise<void> {
+  if (!useMongo()) {
+    const db = await readLocal();
+    if (db.apps) delete db.apps[id];
+    if (db.appDownloads) delete db.appDownloads[id];
+    await writeLocal(db);
+    return;
+  }
+  await connectMongo();
+  await AppModel.deleteOne({ id }).exec();
+}
+
+export async function getAppDownloads(ids: string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  for (const id of ids) out[id] = 0;
+  if (ids.length === 0) return out;
+  if (!useMongo()) {
+    const db = await readLocal();
+    for (const id of ids) out[id] = db.appDownloads?.[id] ?? 0;
+    return out;
+  }
+  await connectMongo();
+  const docs = (await AppModel.find({ id: { $in: ids } })
+    .select({ id: 1, downloads: 1 })
+    .lean()
+    .exec()) as unknown as { id: string; downloads?: number }[];
+  for (const doc of docs) out[doc.id] = Number(doc.downloads ?? 0) || 0;
+  return out;
+}
+
+export async function incrementAppDownloads(id: string): Promise<void> {
+  if (!useMongo()) {
+    const db = await readLocal();
+    db.appDownloads = { ...(db.appDownloads ?? {}), [id]: (db.appDownloads?.[id] ?? 0) + 1 };
+    await writeLocal(db);
+    return;
+  }
+  await connectMongo();
+  await AppModel.updateOne({ id }, { $inc: { downloads: 1 } }).exec();
+}
+
+const byAppName = (a: AppRecord, b: AppRecord) => a.name.toLowerCase().localeCompare(b.name.toLowerCase());

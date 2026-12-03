@@ -40,6 +40,25 @@ always checks the SHA-256 from the registry, so the storage host does not need t
 Metadata (listing fields, releases, download counters) lives in MongoDB. The package bytes do
 not: they stay in R2/local storage, so the database is small and fast to query.
 
+## Android apps (APKs)
+
+The marketplace also publishes signed APKs for builds that are distributed
+outside Google Play (currently the unrestricted Gratux Pro build). The Play
+edition itself is published through Google Play; its source is
+<https://github.com/PanditSiddharth/gratux>.
+
+- `/apps` — public app list
+- `/apps/<id>` — release history, APK SHA-256 and signing-certificate SHA-256
+- `GET /api/v1/apps` — JSON list with absolute download URLs
+- `GET /api/v1/apps/<id>/<version>/download` — counts the download and redirects to R2
+- `npm run publish:app -- --apk /path/to/app.apk --id gratux-pro --notes "What changed"`
+
+The publishing command verifies the APK with `aapt` and `apksigner`, rejects a
+changed signing certificate or duplicate `versionCode`, and uploads the bytes
+directly to R2. APK metadata (package id, version, SDK levels, ABIs, certificate)
+is read from the APK, not from form fields. The public privacy policy is at
+`/privacy`.
+
 ## Import all bundled packages
 
 The app ships five sample packages. Import them (and any future package in the bundled
@@ -131,6 +150,8 @@ submitter's IP only as a salted SHA-256 hash, used for rate limiting.
 | `GET /api/v1/registry?q=&category=` | Registry (ETag, `s-maxage=60`) |
 | `GET /api/v1/extensions/<id>` | One registry entry |
 | `GET /api/v1/packages/<id>/<version>.gxpkg` | Download (`.gxp` also accepted) |
+| `GET /api/v1/apps` | Published Android apps and releases |
+| `GET /api/v1/apps/<id>/<version>/download` | APK download (counts, then redirects to R2) |
 | `POST /api/v1/submissions` | Public multipart submission: `file`, `submittedBy`, `contact`, `notes` |
 | `POST /api/admin/upload` | multipart: `file` (`.gxpkg`/`.gxp`), `notes`, `categories`, `publish` |
 | `PATCH/DELETE /api/admin/extensions/<id>` | Listing metadata / delete |

@@ -3,21 +3,26 @@ import { UploadForm } from "@/components/admin/UploadForm";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { CATEGORY_SUGGESTIONS, compareVersions } from "@/lib/gratux";
 import { errorMessage } from "@/lib/http";
-import { getDownloads, listExtensions } from "@/lib/store";
+import { activeAppReleases } from "@/lib/registry";
+import { getAppDownloads, getDownloads, listApps, listExtensions } from "@/lib/store";
 import { countPendingSubmissions } from "@/lib/submissions";
-import type { ExtensionRecord } from "@/lib/types";
+import type { AppRecord, ExtensionRecord } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin" };
 
 export default async function AdminPage() {
   let records: ExtensionRecord[] = [];
+  let apps: AppRecord[] = [];
   let downloads: Record<string, number> = {};
+  let appDownloads: Record<string, number> = {};
   let pending = 0;
   let problem = "";
   try {
     records = await listExtensions();
+    apps = await listApps();
     downloads = await getDownloads(records.map((r) => r.id));
+    appDownloads = await getAppDownloads(apps.map((r) => r.id));
     pending = await countPendingSubmissions();
   } catch (e) {
     problem = errorMessage(e);
@@ -34,6 +39,7 @@ export default async function AdminPage() {
         <Link href="/admin/submissions">
           Submissions {pending > 0 ? <span className="tag warn">{pending}</span> : null}
         </Link>
+        <Link href="/apps" target="_blank">Public apps ↗</Link>
         <LogoutButton />
       </div>
 
@@ -41,13 +47,49 @@ export default async function AdminPage() {
 
       <div className="stats">
         <div className="stat"><b>{records.length}</b><span>Extensions</span></div>
-        <div className="stat"><b>{records.filter((r) => r.published).length}</b><span>Published</span></div>
+        <div className="stat"><b>{apps.length}</b><span>Android apps</span></div>
+        <div className="stat"><b>{records.filter((r) => r.published).length}</b><span>Published extensions</span></div>
         <div className="stat"><b>{records.reduce((n, r) => n + r.releases.length, 0)}</b><span>Releases</span></div>
         <div className="stat"><b>{total.toLocaleString("en-US")}</b><span>Downloads</span></div>
         <div className="stat"><b>{pending}</b><span>Pending review</span></div>
       </div>
 
       <UploadForm categories={categories} />
+
+      <div className="panel" id="apps">
+        <h2>Android apps</h2>
+        <p style={{ color: "var(--muted)" }}>
+          Publish signed APKs directly to R2 with <code>npm run publish:app -- --apk /path/to/app.apk</code>.
+          The command verifies Android metadata and signatures; use each app&apos;s management page for releases and listing settings.
+        </p>
+        {apps.length === 0 ? (
+          <p style={{ color: "var(--muted)" }}>No Android apps published yet.</p>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>App</th><th>Latest</th><th>Downloads</th><th>Status</th></tr></thead>
+              <tbody>
+                {apps.map((app) => {
+                  const latest = activeAppReleases(app)[0];
+                  return (
+                    <tr key={app.id}>
+                      <td>
+                        <Link href={`/admin/apps/${encodeURIComponent(app.id)}`}><b>{app.name}</b></Link>
+                        <div className="mono" style={{ color: "var(--muted)" }}>{app.packageId}</div>
+                      </td>
+                      <td>{latest ? `${latest.version} (${latest.versionCode})` : "—"}</td>
+                      <td>{(appDownloads[app.id] ?? 0).toLocaleString("en-US")}</td>
+                      <td><span className={app.published && latest ? "tag ok" : "tag warn"}>
+                        {app.published ? (latest ? "Published" : "No live release") : "Draft"}
+                      </span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
 
       <div className="panel">
         <h2>Extensions</h2>

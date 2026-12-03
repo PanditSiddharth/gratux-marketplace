@@ -95,7 +95,12 @@ function keyFromUrl(ref: string, config: R2Config): string | null {
   }
 }
 
-async function storeObject(key: string, bytes: Uint8Array): Promise<string> {
+async function storeObject(
+  key: string,
+  bytes: Uint8Array,
+  contentType = "application/zip",
+  contentDisposition?: string,
+): Promise<string> {
   const config = getR2Config();
 
   if (config) {
@@ -104,7 +109,8 @@ async function storeObject(key: string, bytes: Uint8Array): Promise<string> {
         Bucket: config.bucket,
         Key: key,
         Body: Buffer.from(bytes),
-        ContentType: "application/zip",
+        ContentType: contentType,
+        ...(contentDisposition ? { ContentDisposition: contentDisposition } : {}),
         CacheControl: "public, max-age=31536000, immutable",
       }),
     );
@@ -122,6 +128,16 @@ async function storeObject(key: string, bytes: Uint8Array): Promise<string> {
 
 export async function storePackage(id: string, version: string, bytes: Uint8Array): Promise<string> {
   return storeObject(objectKey(id, version), bytes);
+}
+
+/** APKs of the apps listed on the marketplace (Gratux Pro, …). */
+export async function storeAppApk(id: string, version: string, bytes: Uint8Array): Promise<string> {
+  return storeObject(
+    `apps/${id}/${version}.apk`,
+    bytes,
+    "application/vnd.android.package-archive",
+    `attachment; filename="${id}-${version}.apk"`,
+  );
 }
 
 /** Pending submissions live outside packages/ until an admin approves them. */

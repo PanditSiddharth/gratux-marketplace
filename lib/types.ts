@@ -96,3 +96,48 @@ export interface RegistryEntry {
   longDescription: string;
   repository: string;
 }
+
+/**
+ * One APK release of a Gratux app (not an extension). The Play edition lives on
+ * Google Play; this is how the unrestricted Gratux Pro build is distributed
+ * outside the store.
+ */
+export interface AppRelease {
+  version: string;
+  versionCode: number;
+  /** "sha256:<hex>" of the exact APK bytes. */
+  hash: string;
+  size: number;
+  /** Public Cloudflare R2 URL, or "local:<path>" in development. */
+  blobUrl: string;
+  /** SHA-256 of the APK signing certificate, without colons. */
+  certificateSha256: string;
+  /** YYYY-MM-DD */
+  date: string;
+  notes: string;
+  minSdk: number;
+  targetSdk: number;
+  abis: string[];
+  yanked: boolean;
+}
+
+export interface AppRecord {
+  /** Listing id, e.g. "gratux-pro". */
+  id: string;
+  name: string;
+  publisher: string;
+  description: string;
+  longDescription: string;
+  /** Android application id, e.g. "com.gratux". */
+  packageId: string;
+  /** All releases must be signed by this certificate (lowercase hex). */
+  certificateSha256: string;
+  license: string;
+  sourceUrl: string;
+  categories: string[];
+  icon: string;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+  releases: AppRelease[];
+}

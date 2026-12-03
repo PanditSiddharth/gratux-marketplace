@@ -22,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="spacer" />
             <Link href="/docs" className="hide-sm">SDK Docs</Link>
             <Link href="/submit">Submit</Link>
+            <Link href="/privacy" className="hide-sm">Privacy</Link>
             <Link href="/api/v1/registry" className="hide-sm">Registry API</Link>
             <Link href="/admin">Admin</Link>
           </div>
