@@ -48,6 +48,7 @@ export default function SdkDocs() {
         <a href="#manifest">Manifest</a>
         <a href="#permissions">Permissions</a>
         <a href="#api">API overview</a>
+        <a href="/docs/preview">Preview Panel</a>
         <a href="#package">Build and publish</a>
       </nav>
 
@@ -58,6 +59,7 @@ export default function SdkDocs() {
           <a href="#manifest">Extension manifest</a>
           <a href="#permissions">Permissions</a>
           <a href="#api">API overview</a>
+          <a href="/docs/preview">Preview Panel</a>
           <a href="#package">Build and publish</a>
           <a href="#runtime">Runtime and compatibility</a>
         </aside>
@@ -197,6 +199,24 @@ zip -r ../hello-gratux.gxpkg gratux.json dist`}</code></pre>
             <div className="row">
               <Link className="btn" href="/submit">Submit an extension</Link>
               <Link className="btn ghost" href="/">Browse extensions</Link>
+            </div>
+          </section>
+
+          <section className="docs-section" id="dev-tools">
+            <h2>Development tools</h2>
+            <p>
+              Gratux provides development tools to help you build extensions:
+            </p>
+            <div className="docs-api-list">
+              <div className="docs-api-item">
+                <Link href="/docs/preview">
+                  <code>Preview Panel</code>
+                </Link>
+                <p>
+                  Test HTML/CSS/JS extensions with device emulation and live reload.
+                  Controlled via <code>gratux preview</code> commands in a terminal.
+                </p>
+              </div>
             </div>
           </section>
 
