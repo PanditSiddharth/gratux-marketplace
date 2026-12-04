@@ -8,7 +8,7 @@ import { getDownloads, getExtension } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ channel?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -18,11 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-export default async function ExtensionPage({ params }: Props) {
+export default async function ExtensionPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { channel } = await searchParams;
+  const testMode = channel === "test";
   const record = await getExtension(decodeURIComponent(id)).catch(() => null);
-  if (!record || !record.published) notFound();
-  const releases = activeReleases(record);
+  if (!record || (!record.published && !testMode)) notFound();
+  const now = Date.now();
+  const releases = testMode
+    ? record.releases.filter((r) => r.channel === "test" && !!r.expiresAt && Date.parse(r.expiresAt) > now && !r.yanked).sort((a, b) => b.date.localeCompare(a.date))
+    : activeReleases(record);
   const latest = releases[0];
   if (!latest) notFound();
   const downloads = (await getDownloads([record.id]))[record.id] ?? 0;
@@ -31,6 +36,7 @@ export default async function ExtensionPage({ params }: Props) {
   return (
     <main className="container page">
       <p><Link href="/">← All extensions</Link></p>
+      {testMode && <div className="notice error" style={{ marginBottom: 18 }}><b>NOT FOR PUBLIC USE — TEST BUILD</b><p>This temporary build is shared for testing only. It is not an approved public Marketplace release.</p><p>It expires 24 hours after upload. Downloads stop at expiry; scheduled cleanup then removes the package.</p><p>Expires: {latest.expiresAt ? new Date(latest.expiresAt).toLocaleString() : "24 hours after upload"}.</p><p><Link href={`/extensions/${encodeURIComponent(record.id)}`}>Open production listing</Link></p></div>}
 
       <div className="row" style={{ gap: 16, marginBottom: 18 }}>
         <ExtensionIcon name={record.name} icon={record.icon} big />
@@ -81,8 +87,9 @@ export default async function ExtensionPage({ params }: Props) {
 
       <div className="panel">
         <h2>Install</h2>
-        <p>In Gratux open <b>Extensions</b>, find <b>{record.name}</b> and tap Install. Gratux downloads the package and checks its SHA-256 before installing:</p>
+        {testMode ? <p>This test build is not shown in the public extension catalogue. Use the tester link to review it; the package link below is temporary.</p> : <p>In Gratux open <b>Extensions</b>, find <b>{record.name}</b> and tap Install. Gratux downloads the package and checks its SHA-256 before installing:</p>}
         <div className="install">{latest.hash}</div>
+        {testMode && <p><a href={packageUrl(base, record.id, latest.version)}>Download test package</a></p>}
       </div>
 
       <div className="panel">
