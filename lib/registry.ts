@@ -24,7 +24,7 @@ export function packageUrl(base: string, id: string, version: string): string {
 
 /** Releases visible to the app: not yanked, newest first. */
 export function activeReleases(record: ExtensionRecord) {
-  return record.releases.filter((r) => !r.yanked).sort((a, b) => compareVersions(b.version, a.version));
+  return record.releases.filter((r) => !r.yanked && r.channel !== "test").sort((a, b) => compareVersions(b.version, a.version));
 }
 
 /**
