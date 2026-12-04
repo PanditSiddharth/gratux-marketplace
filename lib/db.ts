@@ -21,6 +21,8 @@ const releaseSchema = new Schema<ReleaseRecord>(
     sdk: { type: String, default: "*" },
     type: { type: String, enum: ["typescript", "javascript", "declarative"] satisfies ExtensionKind[], required: true },
     yanked: { type: Boolean, default: false },
+    channel: { type: String, enum: ["production", "test"], default: "production" },
+    expiresAt: { type: String, default: "" },
   },
   { _id: false },
 );
