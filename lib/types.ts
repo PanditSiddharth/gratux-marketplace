@@ -16,6 +16,10 @@ export interface ReleaseRecord {
   sdk: string;
   type: ExtensionKind;
   yanked: boolean;
+  /** Legacy releases without a channel are treated as production. */
+  channel?: "production" | "test";
+  /** ISO timestamp; test releases expire 24 hours after upload. */
+  expiresAt?: string;
 }
 
 export interface ExtensionRecord {
