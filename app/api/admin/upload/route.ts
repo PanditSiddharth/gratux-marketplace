@@ -1,5 +1,6 @@
 import { handleError, HttpError, json } from "@/lib/http";
 import { publishPackage } from "@/lib/publish";
+import { siteUrl } from "@/lib/registry";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -27,6 +28,11 @@ export async function POST(req: Request) {
       notes: String(form.get("notes") ?? ""),
       categories: String(form.get("categories") ?? ""),
       publish: form.get("publish") !== "off",
+      channel: (() => {
+        const value = String(form.get("channel") ?? "production");
+        if (value !== "production" && value !== "test") throw new HttpError(400, "channel must be production or test");
+        return value;
+      })(),
     });
     return json({
       ok: true,
@@ -35,6 +41,9 @@ export async function POST(req: Request) {
       hash: result.release.hash,
       created: result.created,
       published: result.record.published,
+      channel: result.release.channel ?? "production",
+      expiresAt: result.release.expiresAt ?? null,
+      testUrl: result.release.channel === "test" ? `${siteUrl(req)}/extensions/${encodeURIComponent(result.record.id)}?channel=test` : null,
       warnings: result.warnings,
     });
   } catch (e) {
