@@ -11,6 +11,9 @@ interface UploadResult {
   hash?: string;
   created?: boolean;
   published?: boolean;
+  channel?: "production" | "test";
+  expiresAt?: string | null;
+  testUrl?: string | null;
   warnings?: string[];
 }
 
@@ -53,6 +56,8 @@ export function UploadForm({ categories }: { categories: string[] }) {
         <div className="notice ok">
           {result.created ? "Created" : "Added"} <b>{result.id}</b> {result.version}
           {result.published ? "" : " (not published yet)"}.
+          {result.channel === "test" && <div className="notice error" style={{ marginTop: 8 }}><b>NOT FOR PUBLIC USE — TEST BUILD</b><div>Expires: {result.expiresAt ? new Date(result.expiresAt).toLocaleString() : "24 hours after upload"}.</div></div>}
+          {result.testUrl && <div style={{ marginTop: 8 }}>Tester link: <a href={result.testUrl} target="_blank" rel="noreferrer">{result.testUrl}</a></div>}
           <div className="mono" style={{ wordBreak: "break-all", marginTop: 4 }}>{result.hash}</div>
           {result.warnings?.map((w) => (
             <div key={w} style={{ color: "var(--warn)" }}>Warning: {w}</div>
@@ -64,6 +69,14 @@ export function UploadForm({ categories }: { categories: string[] }) {
         <label htmlFor="file">Package (.gxpkg, .gxp)</label>
         <input id="file" name="file" type="file" accept=".gxpkg,.gxp,.zip,application/zip" required />
         <div className="hint">Up to 4.4 MB through the admin panel.</div>
+      </div>
+      <div className="field">
+        <label htmlFor="channel">Release channel</label>
+        <select id="channel" name="channel" defaultValue="production">
+          <option value="production">Production — public Marketplace release</option>
+          <option value="test">Test — hidden, expires after 24 hours</option>
+        </select>
+        <div className="hint">Test builds stay out of public listings and search. Share the tester link shown after upload.</div>
       </div>
       <div className="field">
         <label htmlFor="notes">Release notes</label>
