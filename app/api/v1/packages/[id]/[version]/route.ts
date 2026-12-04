@@ -19,7 +19,12 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string; ve
     const version = stripPackageExtension(decodeURIComponent(rawVersion));
     const record = await getExtension(decodeURIComponent(id));
     const release = record?.releases.find((r) => r.version === version);
-    if (!record || !record.published || !release || release.yanked) return fail(404, "Package not found");
+    if (!record || !release || release.yanked) return fail(404, "Package not found");
+    if (release.channel === "test") {
+      if (!release.expiresAt || Date.parse(release.expiresAt) <= Date.now()) return fail(410, "NOT FOR PUBLIC USE — TEST BUILD EXPIRED");
+    } else if (!record.published) {
+      return fail(404, "Package not found");
+    }
 
     await incrementDownloads(record.id).catch(() => undefined);
 
