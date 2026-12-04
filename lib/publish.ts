@@ -10,6 +10,7 @@ export interface PublishOptions {
   /** Publish a brand-new extension right away (default true). Existing extensions keep their state. */
   publish?: boolean;
   categories?: unknown;
+  channel?: "production" | "test";
 }
 
 /** Only public image references make sense in a listing. */
@@ -60,6 +61,8 @@ export async function publishPackage(bytes: Uint8Array, options: PublishOptions 
     sdk: manifest.engines.gratux?.trim() || "*",
     type: manifest.type,
     yanked: false,
+    channel: options.channel === "test" ? "test" : "production",
+    ...(options.channel === "test" ? { expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() } : {}),
   };
 
   const requestedCategories = normalizeCategories(options.categories);
@@ -72,7 +75,7 @@ export async function publishPackage(bytes: Uint8Array, options: PublishOptions 
     record = { ...existing, releases: [...existing.releases, release], updatedAt: now };
     // Name and description follow the newest version, like the app shows them.
     const newest = record.releases.reduce((a, b) => (compareVersions(b.version, a.version) > 0 ? b : a));
-    if (newest.version === release.version) {
+    if (options.channel !== "test" && newest.version === release.version) {
       record.name = manifest.name;
       record.description = manifest.description;
     }
@@ -92,7 +95,7 @@ export async function publishPackage(bytes: Uint8Array, options: PublishOptions 
       icon: manifestIcon,
       repository: manifestRepository,
       verified: false,
-      published: options.publish !== false,
+      published: options.channel === "test" ? false : options.publish !== false,
       createdAt: now,
       updatedAt: now,
       releases: [release],
