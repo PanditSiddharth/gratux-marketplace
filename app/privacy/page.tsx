@@ -163,7 +163,7 @@ const sections = [
           the app or Android settings, and reset or delete your advertising ID.
         </p>
         <p>
-          For marketplace submissions, contact <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a> to
+          For marketplace submissions, contact <a href="mailto:mynmss3@gmail.com">mynmss3@gmail.com</a> to
           request deletion of a pending submission or its contact details.
         </p>
       </>
@@ -183,7 +183,7 @@ const sections = [
     content: (
       <p>
         Questions about this policy:{" "}
-        <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a>
+        <a href="mailto:mynmss3@gmail.com">mynmss3@gmail.com</a>
       </p>
     ),
   },

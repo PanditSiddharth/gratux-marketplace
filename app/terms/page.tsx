@@ -211,7 +211,7 @@ const sections = [
       <p style={{ margin: 0 }}>
         If you have questions about these Terms, contact us at:
         <br />
-        <strong>Email:</strong> <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a>
+        <strong>Email:</strong> <a href="mailto:mynmss3@gmail.com">mynmss3@gmail.com</a>
       </p>
     ),
   },
