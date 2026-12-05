@@ -1,14 +1,14 @@
 
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Gratux",
+  title: "Terms of Service",
   description:
     "Terms and conditions governing the use of the Gratux Android application.",
-  alternates: {
-    canonical: "https://gratux.studic.in/terms",
-  },
 };
+
+const updated = "December 5, 2026";
 
 const sections = [
   {
@@ -171,7 +171,7 @@ const sections = [
         to use the App, third-party services, AI-generated content, or
         commands executed through the App.
       </p>
-      ),
+    ),
   },
   {
     title: "13. Suspension and Termination",
@@ -208,55 +208,45 @@ const sections = [
   {
     title: "16. Contact",
     content: (
-      <p>
+      <p style={{ margin: 0 }}>
         If you have questions about these Terms, contact us at:
         <br />
-        <strong>Email:</strong> <a href="mailto:mynmss3@gmail.com">mynmss3@gmail.com</a>
-        <br />
-        <strong>App:</strong> Gratux
+        <strong>Email:</strong> <a href="mailto:support@gratux.studic.in">support@gratux.studic.in</a>
       </p>
     ),
   },
 ];
 
-export default function GratuxTermsPage() {
+export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-12 text-slate-200 sm:px-6">
-      <article className="mx-auto max-w-4xl">
-        <header className="mb-10 border-b border-slate-800 pb-8">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-blue-400">
-            Gratux
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Terms of Service
-          </h1>
-          <p className="mt-4 text-sm text-slate-400">
-            Effective date: December 5, 2026
-          </p>
-          <p className="mt-5 leading-7 text-slate-300">
-            Please read these Terms carefully before using Gratux. They
-            explain the rules and conditions applicable to your use of
-            the application.
-          </p>
-        </header>
+    <main className="container page">
+      <p>
+        <Link href="/">← Gratux Marketplace</Link>
+      </p>
 
-        <div className="space-y-9">
-          {sections.map((section) => (
-            <section key={section.title}>
-              <h2 className="mb-3 text-lg font-semibold text-white">
-                {section.title}
-              </h2>
-              <div className="space-y-3 text-sm leading-7 text-slate-300 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6">
-                {section.content}
-              </div>
-            </section>
-          ))}
-        </div>
+      <article className="panel" style={{ maxWidth: 1000, margin: "0 auto" }}>
+        <h1 style={{ marginTop: 0, textAlign: "center" }}>Gratux Terms of Service</h1>
+        <p style={{ color: "var(--muted)", textAlign: "center" }}>Last updated: {updated}</p>
 
-        <footer className="mt-12 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Gratux.studic.in All rights reserved.
-        </footer>
+        <p style={{ margin: "1.5em auto", maxWidth: "80ch" }}>
+          These Terms of Service ("Terms") explain the rules and conditions
+          applicable to your use of the Gratux Android application. By
+          downloading, installing, accessing, or using Gratux, you agree to
+          these Terms.
+        </p>
+
+        {sections.map((section) => (
+          <section key={section.title} style={{ marginTop: 0 }}>
+            <h2>{section.title}</h2>
+            {section.content}
+          </section>
+        ))}
       </article>
+
+      <footer style={{ marginTop: 32 }}>
+        <Link href="/">Extensions</Link> · <Link href="/apps">Apps</Link> ·{" "}
+        <Link href="/docs">SDK docs</Link>
+      </footer>
     </main>
   );
 }
