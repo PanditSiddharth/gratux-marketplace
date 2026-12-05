@@ -83,6 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
         gratux.studic.in · <Link href="/apps">Apps</Link> ·{" "}
         <Link href="/api/v1/registry">registry.json</Link> ·{" "}
         <Link href="/docs">SDK docs</Link> · <Link href="/privacy">Privacy</Link>
+        <Link href="/terms">Terms</Link> · <Link href="/privacy">Privacy</Link>
       </footer>
     </main>
   );
