@@ -2,6 +2,7 @@
   "name": "gratux-marketplace",
   "version": "1.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Gratux extension marketplace, registry API and admin panel (gratux.studic.in)",
   "scripts": {
     "dev": "next dev",

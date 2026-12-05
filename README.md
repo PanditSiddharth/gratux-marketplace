@@ -44,8 +44,7 @@ not: they stay in R2/local storage, so the database is small and fast to query.
 
 The marketplace also publishes signed APKs for builds that are distributed
 outside Google Play (currently the unrestricted Gratux Pro build). The Play
-edition itself is published through Google Play; its source is
-<https://github.com/PanditSiddharth/gratux>.
+edition itself is published through Google Play.
 
 - `/apps` — public app list
 - `/apps/<id>` — release history, APK SHA-256 and signing-certificate SHA-256
@@ -57,8 +56,8 @@ edition itself is published through Google Play; its source is
 
 A listing can be APK-backed, store-only (`playStoreUrl` set, no releases), or
 both. The Play edition uses the green icon and a Google Play button; the
-unrestricted Pro edition uses the red/orange icon and an APK download. The Play
-edition is GPL-3.0-only; the Pro APK is a separate proprietary listing.
+unrestricted Pro edition uses the red/orange icon and an APK download. Both the
+Play edition and the Pro APK are proprietary.
 
 The publishing command verifies the APK with `aapt` and `apksigner`, rejects a
 changed signing certificate or duplicate `versionCode`, and uploads the bytes
@@ -162,6 +161,6 @@ submitter's IP only as a salted SHA-256 hash, used for rate limiting.
 | `POST /api/v1/submissions` | Public multipart submission: `file`, `submittedBy`, `contact`, `notes` |
 | `POST /api/admin/upload` | multipart: `file` (`.gxpkg`/`.gxp`), `notes`, `categories`, `publish` |
 | `PATCH/DELETE /api/admin/extensions/<id>` | Listing metadata / delete |
-| `PATCH/DELETE /api/admin/extensions/<id>/releases/<version>` | Yank, restore, delete |
+| `PATCH/DELETE /api/admin/extensions/<id>/releases/<version>` | Yank, restore, delete releases |
 | `PATCH /api/admin/submissions/<id>` | Review: `{ action: "approve" \| "reject", reviewNote?, notes? }` |
 | `GET /api/admin/submissions/<id>/package` | Download the pending package (admin only) |
