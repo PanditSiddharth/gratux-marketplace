@@ -50,6 +50,8 @@ export default function SdkDocs() {
         <a href="#api">API overview</a>
         <a href="/docs/preview">Preview Panel</a>
         <a href="#package">Build and publish</a>
+        <a href="#builtin-commands">Built-in commands</a>
+        <a href="/docs/ide">IDE guide</a>
       </nav>
 
       <div className="docs-layout">
@@ -61,7 +63,9 @@ export default function SdkDocs() {
           <a href="#api">API overview</a>
           <a href="/docs/preview">Preview Panel</a>
           <a href="#package">Build and publish</a>
+          <a href="#builtin-commands">Built-in commands</a>
           <a href="#runtime">Runtime and compatibility</a>
+          <a href="/docs/ide">IDE guide</a>
         </aside>
 
         <article className="docs-content">
@@ -218,6 +222,29 @@ zip -r ../hello-gratux.gxpkg gratux.json dist`}</code></pre>
                 </p>
               </div>
             </div>
+          </section>
+
+          <section className="docs-section" id="builtin-commands">
+            <h2>Built-in commands</h2>
+            <p>
+              Extensions can control the IDE with <code>commands.executeCommand</code>. For
+              example <code>gratux.showGit</code>, <code>gratux.showMenu</code>,
+              <code>gratux.toggleExplorer</code>, <code>gratux.toggleQuickBar</code>,
+              <code>gratux.showLanguageServers</code>, <code>gratux.sshConnect</code>,
+              <code>gratux.sshMenu</code> and <code>gratux.sshDisconnect</code>. Commands that take
+              an argument: <code>gratux.setFontSize</code> (8 to 32), <code>gratux.openFile</code>
+              (absolute path) and <code>gratux.openPreview</code> (optional address).
+            </p>
+            <pre className="docs-code"><code>{`import { commands } from "@gratux/sdk";
+
+await commands.executeCommand("gratux.setFontSize", 18);
+await commands.executeCommand("gratux.showGit");`}</code></pre>
+            <p>
+              Git and SSH have no separate API module: run <code>git</code> in a terminal session
+              with <code>terminal.createTerminal(...).execute(...)</code>. When an SSH folder is
+              open, new terminals log in to the server. The full command list is the
+              <code>BuiltinCommandId</code> type in the SDK.
+            </p>
           </section>
 
           <section className="docs-section" id="runtime">

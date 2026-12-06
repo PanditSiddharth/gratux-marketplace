@@ -164,3 +164,13 @@ submitter's IP only as a salted SHA-256 hash, used for rate limiting.
 | `PATCH/DELETE /api/admin/extensions/<id>/releases/<version>` | Yank, restore, delete releases |
 | `PATCH /api/admin/submissions/<id>` | Review: `{ action: "approve" \| "reject", reviewNote?, notes? }` |
 | `GET /api/admin/submissions/<id>/package` | Download the pending package (admin only) |
+
+<!-- gratux-ssh-docs -->
+
+## SSH servers and the Gratux IDE
+
+Extensions run inside the Gratux app, also while an SSH folder is open. For SSH folders the IDE's
+Git panel and terminals run on the server, and language servers (`gopls`, `clangd`, `rust-analyzer`,
+`lua-language-server`, git) can be installed there from *Menu & settings -> SSH -> Server tools*.
+Files of an SSH folder are cached lazily on the device, so an extension should not assume that every
+file is already downloaded. See the SDK README ("Remote (SSH) workspaces and the IDE menu") for details.
