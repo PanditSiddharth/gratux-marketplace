@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppEditor } from "@/components/admin/AppEditor";
 import { AppReleaseActions } from "@/components/admin/AppReleaseActions";
 import { ForceUpdatePanel } from "@/components/admin/ForceUpdatePanel";
+import { PublishApkPanel } from "@/components/admin/PublishApkPanel";
 import { requiredVersionCode } from "@/lib/edition";
 import { activeAppReleases } from "@/lib/registry";
 import { getApp, getAppDownloads } from "@/lib/store";
@@ -62,16 +63,18 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
         }}
       />
 
+      <PublishApkPanel id={record.id} />
+
       <div className="panel">
-        <h2>Publish another APK</h2>
+        <h2>Terminal se publish (optional)</h2>
         <p style={{ color: "var(--muted)" }}>
-          For Gratux Pro, one command builds and publishes. Force update is not part of it: mark the
-          release as Required in the table below when you want it.
+          Gratux Pro ke liye ek command build + publish karta hai. Force update iska hissa nahi hai; release ko
+          neeche table me Required mark karo ya upar upload form me checkbox lagao.
         </p>
         <div className="install">bash probuilder/publish-pro.sh &quot;What changed&quot;</div>
         <p style={{ color: "var(--muted)" }}>
-          For any other APK, run the command below. It verifies the APK with <code>aapt</code> and{" "}
-          <code>apksigner</code>, uploads directly to R2, and rejects a changed signing certificate or duplicate version.
+          Kisi aur APK ke liye (<code>aapt</code> aur <code>apksigner</code> se verify, R2 par direct upload, badli hui
+          signing key ya duplicate version reject):
         </p>
         <div className="install">npm run publish:app -- --apk /path/to/{record.id}.apk --id {record.id} --notes &quot;What changed&quot;</div>
       </div>

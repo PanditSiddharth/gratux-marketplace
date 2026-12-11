@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
 
 /**
  * Package storage.
@@ -55,6 +56,11 @@ function getR2Config(): R2Config | null {
     client: new S3Client({
       region: "auto",
       endpoint,
+      // Path-style (<endpoint>/<bucket>/<key>) avoids a per-bucket DNS name
+      // (<bucket>.<account>.r2.cloudflarestorage.com), which some resolvers
+      // fail to look up (EAI_AGAIN).
+      forcePathStyle: true,
+      maxAttempts: 8,
       credentials: { accessKeyId, secretAccessKey },
     }),
     bucket,
@@ -95,26 +101,89 @@ function keyFromUrl(ref: string, config: R2Config): string | null {
   }
 }
 
+export interface UploadProgress {
+  loaded: number;
+  total: number;
+}
+
+const TRANSIENT_NETWORK_CODES = new Set(["EAI_AGAIN", "ENOTFOUND", "ECONNRESET", "ETIMEDOUT", "ECONNREFUSED", "EPIPE"]);
+
+function networkCode(error: unknown): string {
+  const e = error as { code?: string; cause?: { code?: string } } | null;
+  return e?.code ?? e?.cause?.code ?? "";
+}
+
+const mb = (n: number) => (n / 1024 / 1024).toFixed(1);
+
+/** Terminal progress bar (only when stderr is a TTY, so servers stay silent). */
+function terminalProgress(label: string): ((p: UploadProgress) => void) | undefined {
+  if (!process.stderr.isTTY) return undefined;
+  const started = Date.now();
+  let last = 0;
+  return ({ loaded, total }) => {
+    const now = Date.now();
+    const done = total > 0 && loaded >= total;
+    if (!done && now - last < 100) return;
+    last = now;
+    const ratio = total > 0 ? Math.min(1, loaded / total) : 0;
+    const width = 30;
+    const filled = Math.round(ratio * width);
+    const seconds = Math.max(0.001, (now - started) / 1000);
+    const speed = loaded / seconds;
+    const eta = speed > 0 && total > loaded ? Math.ceil((total - loaded) / speed) : 0;
+    process.stderr.write(
+      `\r${label} [${"█".repeat(filled)}${"░".repeat(width - filled)}] ` +
+        `${(ratio * 100).toFixed(1).padStart(5)}%  ${mb(loaded)}/${mb(total)} MB  ` +
+        `${mb(speed)} MB/s  ETA ${eta}s   `,
+    );
+    if (done) process.stderr.write("\n");
+  };
+}
+
 async function storeObject(
   key: string,
   bytes: Uint8Array,
   contentType = "application/zip",
   contentDisposition?: string,
+  onProgress?: (progress: UploadProgress) => void,
 ): Promise<string> {
   const config = getR2Config();
 
   if (config) {
-    await config.client.send(
-      new PutObjectCommand({
-        Bucket: config.bucket,
-        Key: key,
-        Body: Buffer.from(bytes),
-        ContentType: contentType,
-        ...(contentDisposition ? { ContentDisposition: contentDisposition } : {}),
-        CacheControl: "public, max-age=31536000, immutable",
-      }),
-    );
-    return publicUrl(config, key);
+    const report = onProgress ?? terminalProgress(`Uploading ${path.basename(key)}`);
+    const maxTries = 6;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const upload = new Upload({
+          client: config.client,
+          queueSize: 4,
+          partSize: 8 * 1024 * 1024,
+          leavePartsOnError: false,
+          params: {
+            Bucket: config.bucket,
+            Key: key,
+            Body: Buffer.from(bytes),
+            ContentType: contentType,
+            ...(contentDisposition ? { ContentDisposition: contentDisposition } : {}),
+            CacheControl: "public, max-age=31536000, immutable",
+          },
+        });
+        if (report) {
+          upload.on("httpUploadProgress", (p) => report({ loaded: p.loaded ?? 0, total: p.total ?? bytes.byteLength }));
+        }
+        await upload.done();
+        report?.({ loaded: bytes.byteLength, total: bytes.byteLength });
+        return publicUrl(config, key);
+      } catch (error) {
+        const code = networkCode(error);
+        if (attempt >= maxTries || !TRANSIENT_NETWORK_CODES.has(code)) throw error;
+        const wait = Math.min(15, attempt * 3);
+        if (process.stderr.isTTY) {
+          process.stderr.write(`\n[WARN] ${code} (try ${attempt}/${maxTries}). ${wait}s me phir koshish...\n`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+      }
+    }
   }
 
   if (process.env.VERCEL) {
@@ -131,12 +200,18 @@ export async function storePackage(id: string, version: string, bytes: Uint8Arra
 }
 
 /** APKs of the apps listed on the marketplace (Gratux Pro, …). */
-export async function storeAppApk(id: string, version: string, bytes: Uint8Array): Promise<string> {
+export async function storeAppApk(
+  id: string,
+  version: string,
+  bytes: Uint8Array,
+  onProgress?: (progress: UploadProgress) => void,
+): Promise<string> {
   return storeObject(
     `apps/${id}/${version}.apk`,
     bytes,
     "application/vnd.android.package-archive",
     `attachment; filename="${id}-${version}.apk"`,
+    onProgress,
   );
 }
 
