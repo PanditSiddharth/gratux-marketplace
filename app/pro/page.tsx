@@ -69,7 +69,7 @@ export default async function ProPage() {
         </p>
       </div>
 
-      <div className="panel">
+      <div className="panel" id="compare">
         <h2>Gratux vs Gratux Pro</h2>
         <p style={{ color: "var(--muted)" }}>
           Gratux Pro is built from the same source as Gratux. Every feature added to Gratux appears in Pro, and Pro adds

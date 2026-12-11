@@ -35,7 +35,8 @@ export async function FeaturedApps() {
           ) : (
             <span className="tag">Coming to Google Play</span>
           )}
-          <Link className="btn ghost" href="/pro">Compare</Link>
+          {/* Jump straight to the Gratux vs Gratux Pro table, not the top of the Pro page. */}
+          <Link className="btn ghost" href="/pro#compare">Compare</Link>
         </div>
       </div>
       <div className="card">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
 const DEFAULT_SITE = "https://gratux.studic.in";
@@ -35,25 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <header className="topbar">
-          <div className="container">
-            <Link href="/" className="brand">
-              Gratux<span> Marketplace</span>
-            </Link>
-            <div className="spacer" />
-            <Link href="/apps">Apps</Link>
-            <Link href="/pro">Gratux Pro</Link>
-            <Link href="/docs/cli">Commands</Link>
-            <Link href="/docs" className="hide-sm">SDK Docs</Link>
-            <Link href="/docs/pro" className="hide-sm">Pro API</Link>
-            <Link href="/docs/engine" className="hide-sm">Kotlin Engine</Link>
-            <Link href="/docs/preview" className="hide-sm">Preview Panel</Link>
-            <Link href="/submit" className="hide-sm">Submit</Link>
-            <Link href="/privacy" className="hide-sm">Privacy</Link>
-            <Link href="/api/v1/registry" className="hide-sm">Registry API</Link>
-            <Link href="/admin" className="hide-sm">Admin</Link>
-          </div>
-        </header>
+        <SiteNav />
         {children}
       </body>
     </html>
