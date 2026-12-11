@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DownloadGate } from "@/components/DownloadGate";
 import { ExtensionIcon } from "@/components/ExtensionIcon";
+import { PlayProtectGuide } from "@/components/PlayProtectGuide";
+import { ScreenshotGallery } from "@/components/ScreenshotGallery";
+import { APP_EXTRAS } from "@/lib/appExtras";
 import { activeAppReleases, appDownloadUrl, siteUrl } from "@/lib/registry";
 import { getApp, getAppDownloads } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
+
+/** Apps whose APK needs the Play Protect steps before install. */
+const STEPS_APP_IDS = new Set(["gratux-pro"]);
+const STEPS_ID = "install-steps";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -31,6 +39,8 @@ export default async function AppPage({ params }: Props) {
 
   const downloads = (await getAppDownloads([record.id]).catch((): Record<string, number> => ({})))[record.id] ?? 0;
   const base = siteUrl();
+  const gated = STEPS_APP_IDS.has(record.id);
+  const extras = APP_EXTRAS[record.id];
 
   return (
     <main className="container page">
@@ -70,12 +80,21 @@ export default async function AppPage({ params }: Props) {
         <h2>About</h2>
         <p>{record.description || "No description."}</p>
         {record.longDescription && <p className="long">{record.longDescription}</p>}
-        <p className="row">
-          {latest && (
-            <a className="btn" href={appDownloadUrl(base, record.id, latest.version)}>
-              Download APK ({formatSize(latest.size)})
-            </a>
-          )}
+        <div className="row" style={{ marginBottom: "1em" }}>
+          {latest &&
+            (gated ? (
+              <DownloadGate
+                className="btn"
+                href={appDownloadUrl(base, record.id, latest.version)}
+                stepsId={STEPS_ID}
+              >
+                Download APK ({formatSize(latest.size)})
+              </DownloadGate>
+            ) : (
+              <a className="btn" href={appDownloadUrl(base, record.id, latest.version)}>
+                Download APK ({formatSize(latest.size)})
+              </a>
+            ))}
           {record.playStoreUrl && (
             <a className="btn" href={record.playStoreUrl} rel="noopener noreferrer">
               Get it on Google Play ↗
@@ -84,8 +103,42 @@ export default async function AppPage({ params }: Props) {
           {record.sourceUrl && (
             <a className="btn ghost" href={record.sourceUrl} rel="noopener noreferrer">Source code ↗</a>
           )}
-        </p>
+        </div>
+        {gated && latest && (
+          <p className="hint" style={{ marginBottom: 0 }}>
+            Download se pehle <a href={`#${STEPS_ID}`}>installation steps</a> zaroor dekh lo.
+          </p>
+        )}
       </div>
+
+      {extras?.screenshots.length ? (
+        <div className="panel">
+          <h2>Screenshots</h2>
+          <ScreenshotGallery shots={extras.screenshots} />
+        </div>
+      ) : null}
+
+      {extras?.features.length ? (
+        <div className="panel">
+          <h2>{record.name} features</h2>
+          <div
+            style={{
+              display: "grid",
+              gap: 12,
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(260px, 100%), 1fr))",
+            }}
+          >
+            {extras.features.map((f, i) => (
+              <div key={f.title} className="card">
+                <h3>
+                  <span style={{ color: "var(--accent)" }}>{i + 1}.</span> {f.title}
+                </h3>
+                <p className="desc">{f.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {latest ? (
         <div className="panel">
@@ -116,6 +169,17 @@ export default async function AppPage({ params }: Props) {
         </div>
       )}
 
+      {gated && latest && (
+        <section id={STEPS_ID} style={{ marginTop: 20, scrollMarginTop: 16 }}>
+          <h2>Installation steps</h2>
+          <p style={{ color: "var(--muted)" }}>
+            Ye steps follow kiye bina {record.name} install nahi hoga. Pehle Play Protect pause karo, phir app
+            install karo, aur end me Play Protect wapas ON karke scan chalao.
+          </p>
+          <PlayProtectGuide />
+        </section>
+      )}
+
       {releases.length > 0 && (
         <div className="panel">
           <h2>Versions</h2>
@@ -127,7 +191,16 @@ export default async function AppPage({ params }: Props) {
               <tbody>
                 {releases.map((r) => (
                   <tr key={r.version}>
-                    <td><a href={appDownloadUrl(base, record.id, r.version)}>{r.version}</a><div className="mono" style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{r.hash}</div></td>
+                    <td>
+                      {gated ? (
+                        <DownloadGate href={appDownloadUrl(base, record.id, r.version)} stepsId={STEPS_ID}>
+                          {r.version}
+                        </DownloadGate>
+                      ) : (
+                        <a href={appDownloadUrl(base, record.id, r.version)}>{r.version}</a>
+                      )}
+                      <div className="mono" style={{ fontSize: "0.75rem", color: "var(--muted)" }}>{r.hash}</div>
+                    </td>
                     <td>{r.versionCode}</td>
                     <td>{r.date}</td>
                     <td>{formatSize(r.size)}</td>

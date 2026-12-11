@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlayProtectGuide } from "@/components/PlayProtectGuide";
 import { activeAppReleases } from "@/lib/registry";
 import { getApp } from "@/lib/store";
 
@@ -68,6 +69,19 @@ export default async function ProPage() {
           It installs alongside the Play Store Gratux and never touches its data.
         </p>
       </div>
+
+      <section id="playprotect" style={{ marginTop: 20 }}>
+        <h2>Install se pehle: Play Protect guide</h2>
+        <p style={{ color: "var(--muted)" }}>
+          Gratux Pro direct APK hai aur Google Play se nahi aata, isliye Play Protect install ke time warning de
+          sakta hai. Ye har us app ke saath hota hai jo Play Store se bahar se install hoti hai. Iska matlab ye
+          nahi ki ye file malicious hai, sirf ye ki Play Store ki review process se nahi guzri. Pro bahut saari
+          device permissions maangta hai (SMS, calls, contacts, notifications, apps install/uninstall, all-files
+          access), isliye warning aane ka chance zyada hai. Neeche ke steps follow karo, aur app sirf isi official
+          site se download karo.
+        </p>
+        <PlayProtectGuide />
+      </section>
 
       <div className="panel" id="compare">
         <h2>Gratux vs Gratux Pro</h2>
@@ -145,6 +159,7 @@ gratux notifications list      gratux device`}</pre>
           <li><code>pro.*</code> extension permissions are never auto-granted. You approve each one, and you can deny it later with <code>gratux perm ext deny</code>.</li>
           <li>Install Pro-only extensions only from authors you trust: they can read messages, calls and notifications once you allow it.</li>
           <li>Updates: when you are online, Pro checks for a new release at start and shows what changed. Some releases are marked <b>required</b> (security or data fixes). Pro will not run until a required update is installed.</li>
+          <li>Only ever download Gratux Pro&apos;s APK from this site. The Play Protect warning during install is about the install source, not a claim that any particular copy is safe — that&apos;s still on you to trust the source.</li>
         </ul>
       </div>
     </main>

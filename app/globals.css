@@ -31,7 +31,8 @@
 }
 
 * { box-sizing: border-box; }
-html { color-scheme: light dark; }
+/* scroll-padding keeps #anchor targets from hiding under the sticky navbar. */
+html { color-scheme: light dark; scroll-padding-top: 57px; }
 body {
   margin: 0;
   background: var(--bg);
@@ -52,7 +53,7 @@ img, svg, video { max-width: 100%; }
 .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
 /* ---- top navigation ---- */
-.topbar { border-bottom: 1px solid var(--line); background: var(--panel); position: relative; z-index: 20; }
+.topbar { border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 20; }
 .topbar-inner { display: flex; align-items: center; gap: 18px; min-height: 56px; }
 .brand { font-weight: 700; letter-spacing: 0.2px; color: var(--text); white-space: nowrap; }
 .brand span { color: var(--accent); }
@@ -181,7 +182,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding: 24px 0 40px; border-t
 .docs-eyebrow { color: var(--accent); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; }
 .docs-toc { display: flex; gap: 18px; overflow-x: auto; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: nowrap; }
 .docs-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 34px; padding-top: 24px; }
-.docs-sidebar { position: sticky; top: 20px; align-self: start; display: grid; gap: 8px; font-size: 0.86rem; }
+.docs-sidebar { position: sticky; top: 77px; align-self: start; display: grid; gap: 8px; font-size: 0.86rem; }
 .docs-sidebar strong { margin-bottom: 4px; }
 .docs-sidebar a { color: var(--muted); }
 .docs-content { min-width: 0; }
