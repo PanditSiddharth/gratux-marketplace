@@ -1,12 +1,18 @@
-import mongoose, { Schema, type Model } from "mongoose";
+import mongoose, { Schema, type Connection, type Model } from "mongoose";
 import type { AppRecord, AppRelease, ExtensionKind, ExtensionRecord, ReleaseRecord, SubmissionRecord, SubmissionStatus } from "./types.ts";
 
 /**
  * MongoDB (Mongoose) connection for the marketplace metadata store.
  *
- * Next.js runs route handlers in short-lived serverless functions, so the
- * connection is cached on globalThis and reused across invocations. Models are
- * also reused during `next dev` hot reloads to avoid OverwriteModelError.
+ * Node / Vercel / CLI scripts: one connection is cached on globalThis and
+ * reused (cheap, safe).
+ *
+ * Cloudflare Workers: NEVER share a connection between requests. A TCP socket
+ * (and every promise waiting on it) belongs to the request that opened it; when
+ * a later request awaits it, the runtime cancels that request with "Worker's
+ * code had hung" (Error 1101). So on Workers every model operation runs on its
+ * own short-lived connection that is created inside the current request and
+ * closed shortly afterwards.
  */
 
 const releaseSchema = new Schema<ReleaseRecord>(
@@ -56,10 +62,6 @@ const extensionSchema = new Schema<ExtensionDocument>(
     versionKey: false,
   },
 );
-
-export const ExtensionModel: Model<ExtensionDocument> =
-  (mongoose.models.Extension as Model<ExtensionDocument> | undefined) ??
-  mongoose.model<ExtensionDocument>("Extension", extensionSchema);
 
 /** Stored submission: public fields plus a hashed uploader IP for rate limiting. */
 export interface SubmissionDocument extends SubmissionRecord {
@@ -114,10 +116,6 @@ submissionSchema.index({ status: 1, createdAt: -1 });
 submissionSchema.index({ ipHash: 1, createdAt: -1 });
 submissionSchema.index({ packageId: 1, packageVersion: 1, status: 1 });
 
-export const SubmissionModel: Model<SubmissionDocument> =
-  (mongoose.models.Submission as Model<SubmissionDocument> | undefined) ??
-  mongoose.model<SubmissionDocument>("Submission", submissionSchema);
-
 // ------------------------------------------------------------------ apps
 
 const appReleaseSchema = new Schema<AppRelease>(
@@ -168,10 +166,75 @@ const appSchema = new Schema<AppDocument>(
   { collection: "apps", id: false, versionKey: false },
 );
 
-export const AppModel: Model<AppDocument> =
-  (mongoose.models.App as Model<AppDocument> | undefined) ??
-  mongoose.model<AppDocument>("App", appSchema);
+// -------------------------------------------------------- runtime detection
 
+/** True inside a Cloudflare Worker (documented user agent), or when forced via env. */
+export const isWorkersRuntime: boolean =
+  (typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers") ||
+  process.env.GRATUX_DB_PER_OPERATION === "1";
+
+const CONNECT_OPTIONS = {
+  bufferCommands: true, // a fresh connection is returned before it is open; queue until ready
+  bufferTimeoutMS: 10_000,
+  maxPoolSize: 2,
+  minPoolSize: 0,
+  serverSelectionTimeoutMS: 8_000,
+  socketTimeoutMS: 20_000,
+} as const;
+
+/** How long a per-operation connection stays open, so chained queries can finish. */
+const PER_OPERATION_LIFETIME_MS = 4_000;
+
+function mongoUri(): string {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error(
+      "MONGODB_URI is not set. Add it to .env.local (or the Worker/Vercel project) to use the marketplace database.",
+    );
+  }
+  return uri;
+}
+
+/**
+ * Model that is safe on every runtime. Off Workers it is the normal global model.
+ * On Workers each call of a model function (find, updateOne, ...) opens a new
+ * connection inside the current request; the returned Query is bound to it.
+ */
+function safeModel<T>(name: string, schema: Schema<T>): Model<T> {
+  const base = (mongoose.models[name] as Model<T> | undefined) ?? mongoose.model<T>(name, schema);
+  if (!isWorkersRuntime) return base;
+
+  const forRequest = (): Model<T> => {
+    const connection: Connection = mongoose.createConnection(mongoUri(), CONNECT_OPTIONS);
+    // Never let a failed/closed socket become an unhandled rejection that could stall the request.
+    connection.on("error", () => undefined);
+    setTimeout(() => {
+      void connection.close().catch(() => undefined);
+    }, PER_OPERATION_LIFETIME_MS);
+    return connection.model<T>(name, schema);
+  };
+
+  return new Proxy(base, {
+    get(target, prop) {
+      const value = Reflect.get(target, prop, target) as unknown;
+      // Plain properties (modelName, schema, ...) need no connection.
+      if (typeof value !== "function" || typeof prop === "symbol" || prop === "constructor") return value;
+      return (...args: unknown[]) => {
+        const model = forRequest() as unknown as Record<string, (...a: unknown[]) => unknown>;
+        return model[prop](...args);
+      };
+    },
+    construct(_target, args) {
+      return new (forRequest() as unknown as new (...a: unknown[]) => unknown)(...args) as object;
+    },
+  });
+}
+
+export const ExtensionModel: Model<ExtensionDocument> = safeModel<ExtensionDocument>("Extension", extensionSchema);
+export const SubmissionModel: Model<SubmissionDocument> = safeModel<SubmissionDocument>("Submission", submissionSchema);
+export const AppModel: Model<AppDocument> = safeModel<AppDocument>("App", appSchema);
+
+// ------------------------------------------------------ shared connection
 
 interface MongooseCache {
   conn: typeof mongoose | null;
@@ -188,13 +251,14 @@ export function hasMongoUri(): boolean {
   return Boolean(process.env.MONGODB_URI);
 }
 
+/**
+ * Node/Vercel/scripts: connects (once) and returns the shared connection.
+ * Workers: only validates the configuration; the models open their own
+ * per-request connections (see safeModel). Callers just `await connectMongo()`.
+ */
 export async function connectMongo(): Promise<typeof mongoose> {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) {
-    throw new Error(
-      "MONGODB_URI is not set. Add it to .env.local (or the Vercel project) to use the marketplace database.",
-    );
-  }
+  const uri = mongoUri();
+  if (isWorkersRuntime) return mongoose;
 
   if (cached.conn) return cached.conn;
 

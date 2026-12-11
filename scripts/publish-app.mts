@@ -4,6 +4,7 @@
  * Usage:
  *   npm run publish:app -- --apk ../gratux-pro/app/build/outputs/apk/release/app-release.apk
  *   npm run publish:app -- --apk path/to/app.apk --dry-run
+ *   npm run publish:app -- --apk path/to/app.apk --required   (force update: older builds stop working)
  *
  * aapt and apksigner are located through --android-sdk, ANDROID_HOME,
  * ANDROID_SDK_ROOT, or the Android project's local.properties.
@@ -153,10 +154,12 @@ async function main() {
     return;
   }
 
+  const required = process.argv.includes("--required") || process.env.GRATUX_PRO_REQUIRED === "1";
   const result = await publishAppApk(bytes, details, {
     id: summary.id,
     notes: argValue("--notes") || "Unrestricted Gratux Pro release.",
     publish: !process.argv.includes("--draft"),
+    required,
     name: argValue("--name") || "Gratux Pro",
     publisher: argValue("--publisher") || "Gratux",
     description: argValue("--description") ||
@@ -173,7 +176,8 @@ async function main() {
   });
   console.log(
     `${result.unchanged ? "Already published" : result.created ? "Published" : "Added release"}: ` +
-      `${result.record.name} ${result.release.version} (${result.release.versionCode})`,
+      `${result.record.name} ${result.release.version} (${result.release.versionCode})` +
+      `${required && !result.unchanged ? " [REQUIRED: force update]" : ""}`,
   );
   console.log(`APK: ${result.release.blobUrl}`);
   console.log(`Listing: ${(process.env.SITE_URL || "https://gratux.studic.in").replace(/\/+$/, "")}/apps/${result.record.id}`);

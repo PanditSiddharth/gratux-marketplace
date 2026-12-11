@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExtensionIcon } from "@/components/ExtensionIcon";
+import { FeaturedApps } from "@/components/FeaturedApps";
 import { errorMessage } from "@/lib/http";
 import { siteUrl, toRegistryEntry } from "@/lib/registry";
 import { getDownloads, listExtensions } from "@/lib/store";
@@ -30,11 +31,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
   return (
     <main className="container page">
       <section className="hero">
-        <h1>Extensions for Gratux</h1>
-        <p>Browse extensions and install them from the Extensions page inside the Gratux app. Packages are checksum-verified before anything is extracted.</p>
+        <h1>Gratux</h1>
+        <p>Get the apps, then browse extensions and install them from the Extensions page inside the Gratux app. Packages are checksum-verified before anything is extracted.</p>
+      </section>
+
+      <FeaturedApps />
+
+      <section className="hero" style={{ marginTop: 32 }}>
+        <h2>Extensions for Gratux</h2>
         <p className="row">
           <Link className="btn ghost" href="/submit">Submit your extension</Link>
           <Link className="btn ghost" href="/docs">SDK documentation</Link>
+          <Link className="btn ghost" href="/docs/cli">Commands</Link>
         </p>
         <form className="search" action="/" method="get">
           <input type="search" name="q" defaultValue={q} placeholder="Search extensions" aria-label="Search extensions" />
@@ -82,8 +90,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
       <footer style={{ marginTop: 48 }}>
         gratux.studic.in · <Link href="/apps">Apps</Link> ·{" "}
         <Link href="/api/v1/registry">registry.json</Link> ·{" "}
-        <Link href="/docs">SDK docs</Link> · <Link href="/privacy">Privacy</Link>  · 
-        <Link href="/terms">Terms</Link> 
+        <Link href="/docs">SDK docs</Link> · <Link href="/privacy">Privacy</Link> ·{" "}
+        <Link href="/terms">Terms</Link>
       </footer>
     </main>
   );

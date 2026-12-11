@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppEditor } from "@/components/admin/AppEditor";
 import { AppReleaseActions } from "@/components/admin/AppReleaseActions";
+import { ForceUpdatePanel } from "@/components/admin/ForceUpdatePanel";
 import { requiredVersionCode } from "@/lib/edition";
 import { activeAppReleases } from "@/lib/registry";
 import { getApp, getAppDownloads } from "@/lib/store";
@@ -19,6 +20,8 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
   const downloads = (await getAppDownloads([record.id]).catch((): Record<string, number> => ({})))[record.id] ?? 0;
   const releases = [...record.releases].sort((a, b) => b.versionCode - a.versionCode);
   const minRequired = requiredVersionCode(record);
+  const newest = activeAppReleases(record)[0];
+  const requiredVersions = releases.filter((r) => r.required && !r.yanked).map((r) => r.version);
 
   return (
     <main className="container page">
@@ -34,6 +37,13 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
         <span className="mono">{record.packageId}</span> · {downloads.toLocaleString("en-US")} downloads.
         Android package id and signing certificate cannot be edited.
       </p>
+
+      <ForceUpdatePanel
+        id={record.id}
+        latest={newest ? { version: newest.version, versionCode: newest.versionCode } : undefined}
+        minRequired={minRequired}
+        requiredVersions={requiredVersions}
+      />
 
       <AppEditor
         id={record.id}
@@ -55,9 +65,13 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
       <div className="panel">
         <h2>Publish another APK</h2>
         <p style={{ color: "var(--muted)" }}>
-          From this repository on a machine with Android build-tools, run the command below. It verifies
-          the APK with <code>aapt</code> and <code>apksigner</code>, uploads directly to R2, and rejects a
-          changed signing certificate or duplicate version.
+          For Gratux Pro, one command builds and publishes. Force update is not part of it: mark the
+          release as Required in the table below when you want it.
+        </p>
+        <div className="install">bash probuilder/publish-pro.sh &quot;What changed&quot;</div>
+        <p style={{ color: "var(--muted)" }}>
+          For any other APK, run the command below. It verifies the APK with <code>aapt</code> and{" "}
+          <code>apksigner</code>, uploads directly to R2, and rejects a changed signing certificate or duplicate version.
         </p>
         <div className="install">npm run publish:app -- --apk /path/to/{record.id}.apk --id {record.id} --notes &quot;What changed&quot;</div>
       </div>

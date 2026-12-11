@@ -23,6 +23,8 @@ export interface PublishAppOptions {
   id: string;
   notes?: string;
   publish?: boolean;
+  /** Force update: builds older than this release stop working until updated. */
+  required?: boolean;
   name?: string;
   publisher?: string;
   description?: string;
@@ -147,6 +149,7 @@ export async function publishAppApk(
     targetSdk: details.targetSdk,
     abis: details.abis,
     yanked: false,
+    required: options.required === true,
   };
   if (sameVersion) {
     release.blobUrl = blobUrl;
