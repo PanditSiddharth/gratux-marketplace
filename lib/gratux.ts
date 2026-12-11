@@ -2,6 +2,10 @@
  * Exact port of the Gratux app's extension rules (ExtensionManifest.kt,
  * Permissions.kt, ExtensionInstaller.kt). The marketplace must accept the same
  * packages the app accepts, and nothing the app would reject.
+ *
+ * Gratux Pro adds extra `pro.*` permissions (see PRO_PERMISSIONS). They are valid
+ * here so Pro-only extensions can be published, but the registry only lists such
+ * extensions to Gratux Pro (see lib/edition.ts); plain Gratux never sees them.
  */
 import type { ExtensionKind } from "./types.ts";
 
@@ -35,6 +39,7 @@ export interface PermissionSpec {
   dangerous: boolean;
 }
 
+/** Permissions of the Gratux (Play) app. Must stay identical to Permissions.kt (the selftest checks the count). */
 export const PERMISSIONS: PermissionSpec[] = [
   { id: "editor.read", label: "Read the editor", description: "Read the active document, selections and cursor.", dangerous: false },
   { id: "editor.write", label: "Modify the editor", description: "Insert, replace and save text in the active document.", dangerous: true },
@@ -65,7 +70,21 @@ export const PERMISSIONS: PermissionSpec[] = [
   { id: "lsp.register", label: "Register language servers", description: "Register and start LSP servers in the Gratux prefix.", dangerous: true },
 ];
 
-const PERMISSION_BY_ID = new Map(PERMISSIONS.map((p) => [p.id, p]));
+/** Permissions that exist only in Gratux Pro. Keep in sync with ProPermissions (probuilder/overlay/.../ProCore.kt). */
+export const PRO_PERMISSIONS: PermissionSpec[] = [
+  { id: "pro.android.permissions", label: "Manage Android permissions", description: "Request, allow and deny Android permissions of Gratux Pro.", dangerous: true },
+  { id: "pro.sms.read", label: "Read SMS", description: "Read text messages on this device.", dangerous: true },
+  { id: "pro.sms.send", label: "Send SMS", description: "Send text messages from this device.", dangerous: true },
+  { id: "pro.calls.read", label: "Read call log", description: "Read the call history.", dangerous: true },
+  { id: "pro.calls.place", label: "Place calls", description: "Start phone calls.", dangerous: true },
+  { id: "pro.contacts.read", label: "Read contacts", description: "Read the contact list.", dangerous: true },
+  { id: "pro.notifications.read", label: "Read notifications", description: "Read notifications posted by other apps.", dangerous: true },
+  { id: "pro.apps.install", label: "Install apps", description: "Install APK files.", dangerous: true },
+  { id: "pro.apps.manage", label: "Manage apps", description: "List, launch and uninstall apps.", dangerous: true },
+  { id: "pro.device.info", label: "Device information", description: "Read device and system details.", dangerous: true },
+];
+
+const PERMISSION_BY_ID = new Map([...PERMISSIONS, ...PRO_PERMISSIONS].map((p) => [p.id, p]));
 export const isKnownPermission = (id: string) => PERMISSION_BY_ID.has(id);
 export const permissionSpec = (id: string) => PERMISSION_BY_ID.get(id);
 export const permissionLabel = (id: string) => PERMISSION_BY_ID.get(id)?.label ?? id;
@@ -229,6 +248,10 @@ export function validateManifest(raw: unknown): ManifestResult {
     if (!permission) continue;
     if (!isKnownPermission(permission)) errors.push(`unknown permission '${permission}'`);
     else if (!permissions.includes(permission)) permissions.push(permission);
+  }
+  // pro.* permissions only work in Gratux Pro: tell the author to say so in the manifest.
+  if (permissions.some((p) => p.startsWith("pro.")) && !engines["gratux-pro"]?.trim()) {
+    warnings.push("uses pro.* permissions: add engines['gratux-pro'] (e.g. \"^1.0.0\") so Gratux Pro can check compatibility");
   }
 
   const activationEvents: string[] = [];

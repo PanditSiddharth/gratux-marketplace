@@ -134,6 +134,8 @@ const appReleaseSchema = new Schema<AppRelease>(
     targetSdk: { type: Number, default: 0 },
     abis: { type: [String], default: [] },
     yanked: { type: Boolean, default: false },
+    // Mandatory update flag (Gratux Pro blocks older builds until they update).
+    required: { type: Boolean, default: false },
   },
   { _id: false },
 );

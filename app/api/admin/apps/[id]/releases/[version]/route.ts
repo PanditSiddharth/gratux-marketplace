@@ -15,14 +15,19 @@ async function load(ctx: Ctx) {
   return { record, release };
 }
 
-/** PATCH { yanked?: boolean, notes?: string }. */
+/**
+ * PATCH { yanked?: boolean, notes?: string, required?: boolean }.
+ * `required: true` makes this a mandatory update: installed builds with a lower
+ * versionCode are blocked by Gratux Pro until they install it.
+ */
 export async function PATCH(req: Request, ctx: Ctx) {
   try {
     const { record, release } = await load(ctx);
-    const body = (await req.json().catch(() => null)) as { yanked?: unknown; notes?: unknown } | null;
+    const body = (await req.json().catch(() => null)) as { yanked?: unknown; notes?: unknown; required?: unknown } | null;
     if (!body) throw new HttpError(400, "Expected a JSON body");
     if (typeof body.yanked === "boolean") release.yanked = body.yanked;
     if (typeof body.notes === "string") release.notes = body.notes.trim().slice(0, 2000);
+    if (typeof body.required === "boolean") release.required = body.required;
     record.updatedAt = new Date().toISOString();
     await saveApp(record);
     return json({ ok: true, release });

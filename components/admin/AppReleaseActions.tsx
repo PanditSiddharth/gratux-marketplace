@@ -8,9 +8,11 @@ interface Props {
   version: string;
   yanked: boolean;
   notes: string;
+  /** Mandatory update: older installed builds are blocked until they update. */
+  required?: boolean;
 }
 
-export function AppReleaseActions({ id, version, yanked, notes }: Props) {
+export function AppReleaseActions({ id, version, yanked, notes, required = false }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const url = `/api/admin/apps/${encodeURIComponent(id)}/releases/${encodeURIComponent(version)}`;
@@ -36,6 +38,20 @@ export function AppReleaseActions({ id, version, yanked, notes }: Props) {
 
   return (
     <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+      <button
+        className="btn ghost small"
+        type="button"
+        disabled={busy}
+        title="Required: users on an older build cannot run the app until they install this release"
+        onClick={() => {
+          const message = required
+            ? `${id} ${version} ko "Required" se hatao?`
+            : `${id} ${version} ko REQUIRED banao?\n\nIsse purane versions wale users app tab tak nahi chala payenge jab tak update install na karein.`;
+          if (confirm(message)) void patch({ required: !required });
+        }}
+      >
+        {required ? "Make optional" : "Make required"}
+      </button>
       <button className="btn ghost small" type="button" disabled={busy} onClick={() => void patch({ yanked: !yanked })}>
         {yanked ? "Restore" : "Yank"}
       </button>

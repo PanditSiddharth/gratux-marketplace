@@ -119,6 +119,11 @@ export interface AppRelease {
   targetSdk: number;
   abis: string[];
   yanked: boolean;
+  /**
+   * Mandatory update. Installed builds with a lower versionCode than the newest
+   * required release must update before the app runs again (Gratux Pro enforces this).
+   */
+  required?: boolean;
 }
 
 export interface AppRecord {

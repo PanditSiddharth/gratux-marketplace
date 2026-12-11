@@ -20,6 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Gratux<span> Marketplace</span>
             </Link>
             <div className="spacer" />
+            <Link href="/pro">Gratux Pro</Link>
             <Link href="/docs" className="hide-sm">SDK Docs</Link>
             <Link href="/docs/preview" className="hide-sm">Preview Panel</Link>
             <Link href="/submit">Submit</Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppEditor } from "@/components/admin/AppEditor";
 import { AppReleaseActions } from "@/components/admin/AppReleaseActions";
+import { requiredVersionCode } from "@/lib/edition";
 import { activeAppReleases } from "@/lib/registry";
 import { getApp, getAppDownloads } from "@/lib/store";
 
@@ -17,6 +18,7 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
   if (!record) notFound();
   const downloads = (await getAppDownloads([record.id]).catch((): Record<string, number> => ({})))[record.id] ?? 0;
   const releases = [...record.releases].sort((a, b) => b.versionCode - a.versionCode);
+  const minRequired = requiredVersionCode(record);
 
   return (
     <main className="container page">
@@ -62,6 +64,14 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
 
       <div className="panel">
         <h2>Releases</h2>
+        <p style={{ color: "var(--muted)" }}>
+          Installed apps check <code>/api/v1/apps/{record.id}/update</code> once at start (when online) and offer the
+          newest release. A release marked <b>Required</b> is mandatory: builds older than it will not run until
+          updated.{" "}
+          {minRequired > 0
+            ? <>Currently builds below versionCode <b>{minRequired}</b> are blocked.</>
+            : <>No release is required right now.</>}
+        </p>
         <div className="table-wrap">
           <table>
             <thead>
@@ -71,7 +81,9 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
               {releases.map((release) => (
                 <tr key={release.version}>
                   <td>
-                    <b>{release.version}</b> {release.yanked && <span className="tag danger">Yanked</span>}
+                    <b>{release.version}</b>{" "}
+                    {release.yanked && <span className="tag danger">Yanked</span>}{" "}
+                    {release.required && <span className="tag danger">Required</span>}
                     <div style={{ color: "var(--muted)" }}>{release.date}</div>
                     {release.notes && <div style={{ color: "var(--muted)" }}>{release.notes}</div>}
                   </td>
@@ -82,7 +94,15 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
                     {release.hash}
                     {release.certificateSha256 && <div style={{ color: "var(--muted)" }}>cert: {release.certificateSha256}</div>}
                   </td>
-                  <td><AppReleaseActions id={record.id} version={release.version} yanked={release.yanked} notes={release.notes} /></td>
+                  <td>
+                    <AppReleaseActions
+                      id={record.id}
+                      version={release.version}
+                      yanked={release.yanked}
+                      notes={release.notes}
+                      required={Boolean(release.required)}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
