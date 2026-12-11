@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Apps",
-  description: "Gratux editions: the safe Google Play build and the unrestricted Pro APK.",
+  description: "Gratux from Google Play and Gratux Pro as a direct APK.",
 };
 
 export default async function AppsPage() {
@@ -28,9 +28,8 @@ export default async function AppsPage() {
       <section className="hero">
         <h1>Gratux apps</h1>
         <p>
-          The green <b>Gratux</b> Play edition is the safe, store-distributed build. The red
-          <b> Gratux Pro</b> edition is the unrestricted power-user build (no storage limits,
-          exec from app storage) and is published here as a signed APK, outside the store.
+          <b>Gratux</b> is the Google Play edition. <b>Gratux Pro</b> adds Android device access, a Kotlin
+          engine and Pro extensions, and is published here as a signed APK. Both can be installed together.
         </p>
         <p className="row">
           <a className="btn ghost" href="https://github.com/PanditSiddharth/gratux" rel="noopener noreferrer">
@@ -73,10 +72,7 @@ export default async function AppsPage() {
                     <span>{(downloads[record.id] ?? 0).toLocaleString("en-US")} downloads</span>
                   </>
                 ) : (
-                  <>
-                    <span>Google Play edition</span>
-                    <span>Safe build</span>
-                  </>
+                  <span>Google Play edition</span>
                 )}
               </div>
             </Link>

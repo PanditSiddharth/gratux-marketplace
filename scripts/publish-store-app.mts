@@ -109,7 +109,7 @@ async function main() {
         ),
         longDescription: text(
           argValue("--long-description") ||
-            "Gratux is a mobile IDE with a real Linux terminal, code editor, file explorer, extensions and AI. This Play edition targets Android 11+ (API 30) and uses the system linker model required by Google Play. Install and update it through Google Play.",
+            "Gratux is a mobile IDE with a real Linux terminal, code editor, file explorer, extensions and AI. This Play edition targets Android API 37, runs on Android 11 and newer, and uses the system linker model required by Google Play. Install and update it through Google Play.",
           20000,
         ),
         packageId: text(argValue("--package-id") || "com.gratux", 200),

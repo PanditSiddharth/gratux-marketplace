@@ -165,7 +165,7 @@ async function main() {
     description: argValue("--description") ||
       "The unrestricted Gratux mobile IDE with a real Linux userland, editor, terminal, extensions and AI.",
     longDescription: argValue("--long-description") ||
-      "Gratux Pro combines a VS Code-inspired editor and file explorer with a real Termux-compatible Linux environment. Install languages and packages, use the terminal, extensions, Git, language servers and AI providers on your Android device.\n\nThis website edition targets API 28 so its Linux binaries can execute from app-private storage. It is distributed outside Google Play; the separate Play edition uses a restricted linker-launch model.",
+      "Gratux Pro combines a VS Code-inspired editor and file explorer with a real Termux-compatible Linux environment. Install languages and packages, use the terminal, extensions, Git, language servers and AI providers on your Android device.\n\nThis edition targets Android API 37, runs on Android 11 and newer, and is distributed outside Google Play.",
     license: argValue("--license") || "",
     // The unrestricted Pro source is private; pass --source-url only when a
     // public source repository exists for the build being published.

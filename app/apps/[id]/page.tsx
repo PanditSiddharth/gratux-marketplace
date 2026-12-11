@@ -53,15 +53,13 @@ export default async function AppPage({ params }: Props) {
           <>
             <span className="tag">v{latest.version} ({latest.versionCode})</span>
             <span className="tag">Android API {latest.minSdk}+</span>
+            <span className="tag">Target API {latest.targetSdk}</span>
             <span className="tag">{formatSize(latest.size)}</span>
             <span className="tag">{latest.abis.length ? latest.abis.join(" · ") : "Universal APK"}</span>
             <span className="tag">{downloads.toLocaleString("en-US")} downloads</span>
           </>
         ) : (
-          <>
-            <span className="tag ok">Google Play</span>
-            <span className="tag">Safe edition</span>
-          </>
+          <span className="tag ok">Google Play</span>
         )}
         {record.categories.map((c) => (
           <span key={c} className="tag">{c}</span>
@@ -101,10 +99,8 @@ export default async function AppPage({ params }: Props) {
           <p style={{ marginBottom: 6, marginTop: 14 }}><b>Signing certificate SHA-256</b></p>
           <div className="install">{latest.certificateSha256 || record.certificateSha256 || "Not available for this legacy release"}</div>
           <p style={{ color: "var(--muted)" }}>
-            Gratux Play and Gratux Pro use the same application id and cannot be installed side by side.
-            Their distribution signatures can also differ. Back up your workspace first; if Android rejects
-            an update, uninstall the other edition before installing this APK. Uninstalling erases app-private
-            files, installed Linux packages, settings and credentials.
+            Gratux (com.gratux) and Gratux Pro (com.gtxpro) are separate apps and can be installed side by
+            side. Each keeps its own files, packages and settings.
           </p>
         </div>
       ) : (
@@ -114,15 +110,8 @@ export default async function AppPage({ params }: Props) {
             This is the Play Store edition. Install and update it through Google Play so Android can
             verify the package and deliver updates.
           </p>
-          <p>
-            <a className="btn" href={record.playStoreUrl} rel="noopener noreferrer">
-              Get it on Google Play ↗
-            </a>
-          </p>
           <p style={{ color: "var(--muted)" }}>
-            The Play edition and Gratux Pro use the same application id and cannot be installed side by
-            side. Back up your workspace before switching editions; uninstalling erases app-private files,
-            installed Linux packages, settings and credentials.
+            It can be installed side by side with Gratux Pro. Each keeps its own files and settings.
           </p>
         </div>
       )}
