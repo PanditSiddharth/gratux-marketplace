@@ -82,6 +82,8 @@ export const PRO_PERMISSIONS: PermissionSpec[] = [
   { id: "pro.apps.install", label: "Install apps", description: "Install APK files.", dangerous: true },
   { id: "pro.apps.manage", label: "Manage apps", description: "List, launch and uninstall apps.", dangerous: true },
   { id: "pro.device.info", label: "Device information", description: "Read device and system details.", dangerous: true },
+  { id: "pro.engine.run", label: "Run Kotlin engine scripts", description: "Compile and run Kotlin code inside Gratux Pro with the app's own Android privileges. Every script also needs your approval.", dangerous: true },
+  { id: "pro.engine.manage", label: "Manage engine modules", description: "Install, enable, disable and remove Kotlin engine modules and the engine toolchain.", dangerous: true },
 ];
 
 const PERMISSION_BY_ID = new Map([...PERMISSIONS, ...PRO_PERMISSIONS].map((p) => [p.id, p]));

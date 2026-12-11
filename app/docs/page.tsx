@@ -52,6 +52,7 @@ export default function SdkDocs() {
         <a href="#package">Build and publish</a>
         <a href="#builtin-commands">Built-in commands</a>
         <a href="/docs/ide">IDE guide</a>
+        <a href="/docs/pro">Gratux Pro and engine</a>
       </nav>
 
       <div className="docs-layout">
@@ -66,6 +67,7 @@ export default function SdkDocs() {
           <a href="#builtin-commands">Built-in commands</a>
           <a href="#runtime">Runtime and compatibility</a>
           <a href="/docs/ide">IDE guide</a>
+          <a href="/docs/pro">Gratux Pro and engine</a>
         </aside>
 
         <article className="docs-content">
