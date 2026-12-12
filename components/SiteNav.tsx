@@ -4,15 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-/** In priority order: when space runs out, the links at the end move into the "More" menu first. */
+/**
+ * In priority order: when space runs out, the links at the end move into the "More" menu first.
+ * All documentation pages sit behind the single "Docs" link: the bar that opens with it (DocsNav) lists
+ * every docs page, so they are not repeated here.
+ */
 const LINKS: [string, string][] = [
   ["/apps", "Apps"],
   ["/pro", "Gratux Pro"],
-  ["/docs/cli", "Commands"],
-  ["/docs", "SDK Docs"],
-  ["/docs/pro", "Pro API"],
-  ["/docs/engine", "Kotlin Engine"],
-  ["/docs/preview", "Preview Panel"],
+  ["/pricing", "Pricing"],
+  ["/docs", "Docs"],
   ["/submit", "Submit"],
   ["/privacy", "Privacy"],
   ["/api/v1/registry", "Registry API"],
@@ -104,7 +105,9 @@ export function SiteNav() {
 
   const shown = LINKS.slice(0, visible);
   const hidden = LINKS.slice(visible);
-  const current = (href: string) => (pathname === href ? ("page" as const) : undefined);
+  // A section link stays marked on every page below it, so "Docs" is lit on /docs/engine too.
+  const current = (href: string) =>
+    pathname === href || (pathname ?? "").startsWith(href + "/") ? ("page" as const) : undefined;
 
   return (
     <header className="topbar">

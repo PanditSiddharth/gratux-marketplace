@@ -1,0 +1,91 @@
+.wrap {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.label {
+  flex: none;
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.label:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.group {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.group + .group {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.groupLabel {
+  flex: none;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.link {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.link:hover {
+  background: var(--panel-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.active {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/*
+ * The docs pages still end with their own small footer link list. The pager under the page (DocsPager)
+ * replaces it, so the old ones are hidden here instead of repeating the same links twice.
+ */
+.shell footer {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .inner {
+    padding: 8px 14px;
+  }
+}

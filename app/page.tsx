@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExtensionIcon } from "@/components/ExtensionIcon";
 import { FeaturedApps } from "@/components/FeaturedApps";
+import { visibleIn } from "@/lib/edition";
 import { errorMessage } from "@/lib/http";
 import { siteUrl, toRegistryEntry } from "@/lib/registry";
 import { getDownloads, listExtensions } from "@/lib/store";
@@ -17,7 +18,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     const downloads = await getDownloads(records.map((r) => r.id));
     entries = records
       .map((r) => toRegistryEntry(r, downloads[r.id] ?? 0, siteUrl()))
-      .filter((e): e is RegistryEntry => e !== null);
+      .filter((e): e is RegistryEntry => e !== null)
+      // The website lists what plain Gratux can install: Pro-only extensions (pro.* permissions) are Gratux Pro only.
+      .filter((e) => visibleIn("gratux", e));
   } catch (e) {
     problem = errorMessage(e);
   }

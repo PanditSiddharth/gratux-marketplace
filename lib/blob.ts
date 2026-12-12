@@ -2,20 +2,25 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { Upload } from "@aws-sdk/lib-storage";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
  * Package storage.
  *
- * Cloudflare R2 (S3 API) holds the .gxpkg files. The bucket is exposed through a
- * public custom domain, so the registry download endpoint can 302 directly to
- * the object. The app verifies the sha256 from the registry, so the storage host
- * does not need to be trusted.
+ * Cloudflare R2 (S3 API) holds the .gxpkg files. Downloads go through the marketplace routes, which
+ * decide who may download (edition checks, yanked releases, test expiry) and then 302 to a SHORT-LIVED
+ * signed R2 link (see downloadUrl). That way the bucket itself can stay private: no public custom domain
+ * or r2.dev URL is needed for the app to install anything. The app verifies the sha256 from the registry,
+ * so the storage host does not need to be trusted.
  *
  * Locally (no R2 credentials) files are written to ./.data/packages and the
  * stored reference is "local:<relative path>".
  */
 
 const LOCAL_ROOT = path.join(process.cwd(), ".data");
+
+/** How long a signed download link stays valid. Redirects are followed immediately, so this can be short. */
+const DOWNLOAD_LINK_SECONDS = 300;
 
 interface R2Config {
   client: S3Client;
@@ -98,6 +103,25 @@ function keyFromUrl(ref: string, config: R2Config): string | null {
     return decodeURIComponent(ref.slice(prefix.length));
   } catch {
     return null;
+  }
+}
+
+/**
+ * The URL a download route should redirect to.
+ *
+ * For an object in this R2 bucket it is a signed link that works for a few minutes and needs no public
+ * access to the bucket. Anything else (other host, no R2 configured) is returned unchanged, and so is the
+ * stored link if signing fails, so a signing problem never breaks downloads while the bucket is still public.
+ */
+export async function downloadUrl(ref: string, seconds = DOWNLOAD_LINK_SECONDS): Promise<string> {
+  const config = getR2Config();
+  if (!config) return ref;
+  const key = keyFromUrl(ref, config);
+  if (!key) return ref;
+  try {
+    return await getSignedUrl(config.client, new GetObjectCommand({ Bucket: config.bucket, Key: key }), { expiresIn: seconds });
+  } catch {
+    return ref;
   }
 }
 

@@ -1,4 +1,5 @@
 import { compareVersions, PACKAGE_EXTENSION } from "./gratux.ts";
+import type { Edition } from "./edition.ts";
 import type { AppRecord, ExtensionRecord, RegistryEntry } from "./types.ts";
 
 /**
@@ -18,8 +19,14 @@ export function siteUrl(req?: Request): string {
   return "https://gratux.studic.in";
 }
 
-export function packageUrl(base: string, id: string, version: string): string {
-  return `${base.replace(/\/+$/, "")}/api/v1/packages/${encodeURIComponent(id)}/${encodeURIComponent(version)}${PACKAGE_EXTENSION}`;
+/**
+ * Package download link. For the Pro edition `?edition=pro` is appended, so the package
+ * route can tell Gratux Pro from plain Gratux even though the app follows the link as it is
+ * (older Pro builds do not send the edition header when downloading).
+ */
+export function packageUrl(base: string, id: string, version: string, edition: Edition = "gratux"): string {
+  const url = `${base.replace(/\/+$/, "")}/api/v1/packages/${encodeURIComponent(id)}/${encodeURIComponent(version)}${PACKAGE_EXTENSION}`;
+  return edition === "pro" ? `${url}?edition=pro` : url;
 }
 
 /** Releases visible to the app: not yanked, newest first. */
@@ -32,7 +39,7 @@ export function activeReleases(record: ExtensionRecord) {
  * registry.json (read by LocalAssetRegistryProvider.parse). Drafts and
  * extensions without a live release are not listed.
  */
-export function toRegistryEntry(record: ExtensionRecord, downloads: number, base: string): RegistryEntry | null {
+export function toRegistryEntry(record: ExtensionRecord, downloads: number, base: string, edition: Edition = "gratux"): RegistryEntry | null {
   if (!record.published) return null;
   const releases = activeReleases(record);
   const latest = releases[0];
@@ -54,7 +61,7 @@ export function toRegistryEntry(record: ExtensionRecord, downloads: number, base
     repository: record.repository,
     releases: releases.map((r) => ({
       version: r.version,
-      package: packageUrl(base, record.id, r.version),
+      package: packageUrl(base, record.id, r.version, edition),
       hash: r.hash,
       notes: r.notes,
       date: r.date,

@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DOCS, DOC_GROUPS, GROUP_INFO } from "./docs-map";
 
 export const metadata: Metadata = {
   title: "SDK Documentation",
   description: "Build, validate, and publish native Gratux extensions with the TypeScript SDK.",
 };
-
-const apiGroups = [
-  ["commands", "Register and execute commands; observe command events."],
-  ["window", "Messages, quick picks, dialogs, status bar, output channels, and WebView views."],
-  ["workspace and fs", "Workspace files, file watchers, and sandboxed text or binary file operations."],
-  ["editor", "Read the active document, edit text, manage selections, and subscribe to editor events."],
-  ["languages and lsp", "Register language features and manage language servers installed in Gratux."],
-  ["terminal", "Create and control real terminal sessions, including input, output, resize, and lifecycle."],
-  ["network", "Make HTTP requests and open WebSockets, subject to declared permissions."],
-  ["storage and config", "Persist extension state, secrets, and global or workspace settings."],
-  ["android", "Use supported device APIs such as document picking, clipboard, sharing, and notifications."],
-  ["ai", "Query configured AI providers and receive streaming responses."],
-  ["permissions", "Check, inspect, request, and observe permission grants."],
-];
 
 export default function SdkDocs() {
   return (
@@ -44,33 +31,49 @@ export default function SdkDocs() {
       </section>
 
       <nav className="docs-toc" aria-label="SDK documentation sections">
+        <a href="#map">All documentation</a>
         <a href="#quickstart">Quick start</a>
         <a href="#manifest">Manifest</a>
         <a href="#permissions">Permissions</a>
-        <a href="#api">API overview</a>
-        <a href="/docs/preview">Preview Panel</a>
         <a href="#package">Build and publish</a>
-        <a href="#builtin-commands">Built-in commands</a>
-        <a href="/docs/ide">IDE guide</a>
-        <a href="/docs/pro">Gratux Pro and engine</a>
+        <a href="#runtime">Runtime and compatibility</a>
       </nav>
 
       <div className="docs-layout">
         <aside className="docs-sidebar" aria-label="On this page">
           <strong>On this page</strong>
+          <a href="#map">All documentation</a>
           <a href="#quickstart">Quick start</a>
           <a href="#manifest">Extension manifest</a>
           <a href="#permissions">Permissions</a>
-          <a href="#api">API overview</a>
-          <a href="/docs/preview">Preview Panel</a>
           <a href="#package">Build and publish</a>
-          <a href="#builtin-commands">Built-in commands</a>
           <a href="#runtime">Runtime and compatibility</a>
-          <a href="/docs/ide">IDE guide</a>
-          <a href="/docs/pro">Gratux Pro and engine</a>
         </aside>
 
         <article className="docs-content">
+          <section className="docs-section" id="map">
+            <h2>All documentation</h2>
+            <p>
+              Every topic has one page, and each fact is written on one page only. The bar at the top and the links
+              under every page lead to all of them. New here? Start with the quick start below, then follow
+              the pages of Build extensions in order.
+            </p>
+            {DOC_GROUPS.map((group) => (
+              <div key={group}>
+                <h3>{group}</h3>
+                <p>{GROUP_INFO[group].blurb}</p>
+                <div className="grid">
+                  {DOCS.filter((d) => d.group === group && d.href !== "/docs").map((d) => (
+                    <Link className="card" href={d.href} key={d.href}>
+                      <h3>{d.title}</h3>
+                      <p className="desc">{d.summary}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+
           <section className="docs-section" id="quickstart">
             <h2>Quick start</h2>
             <p>
@@ -107,6 +110,11 @@ export function activate(context: ExtensionContext): void {
   );
   context.subscriptions.push(command);
 }`}</code></pre>
+            <p>
+              What else can the SDK do? Every API module and every built-in IDE command is in the{" "}
+              <Link href="/docs/reference#api">SDK reference</Link>. To see an HTML or WebView extension while you
+              write it, use the <Link href="/docs/preview">Preview panel</Link>.
+            </p>
           </section>
 
           <section className="docs-section" id="manifest">
@@ -135,9 +143,8 @@ export function activate(context: ExtensionContext): void {
 }`}</code></pre>
             <p>
               Common contributions include commands, keybindings, menus, views, file
-              openers, languages, language servers, settings, snippets, and themes.
-              The SDK repository's <a href="https://github.com/PanditSiddharth/gratux-sdk/blob/main/src/manifest.ts">manifest types</a>
-              and validator document the supported shape.
+              openers, languages, language servers, settings, snippets, and themes. Every
+              field is listed in the <Link href="/docs/reference#manifest">SDK reference</Link>.
             </p>
           </section>
 
@@ -146,7 +153,7 @@ export function activate(context: ExtensionContext): void {
             <p>
               Request only the capabilities the extension needs. Declare them in
               <code>gratux.json</code>; Gratux checks requests against that declaration
-              and the user's grants. Sensitive permissions can be requested when first
+              and the user&apos;s grants. Sensitive permissions can be requested when first
               needed, or explicitly from the extension:
             </p>
             <pre className="docs-code"><code>{`import { permissions } from "@gratux/sdk";
@@ -161,31 +168,9 @@ if (!allowed) {
               <code>permissions.onDidChange</code> to react to grant changes. A denied
               request should be handled without assuming access.
             </p>
-          </section>
-
-          <section className="docs-section" id="api">
-            <h2>API overview</h2>
             <p>
-              Import APIs from <code>@gratux/sdk</code>. The SDK exposes Gratux-native
-              capabilities; available operations are checked by the Android runtime.
-            </p>
-            <div className="docs-api-list">
-              {apiGroups.map(([name, description]) => (
-                <div className="docs-api-item" key={name}>
-                  <code>{name}</code>
-                  <p>{description}</p>
-                </div>
-              ))}
-            </div>
-            <p>
-              For detailed TypeScript interfaces, see the{" "}
-              <a href="https://github.com/PanditSiddharth/gratux-sdk/tree/main/src">
-                SDK source API
-              </a>{" "}
-              and working{" "}
-              <a href="https://github.com/PanditSiddharth/gratux-sdk/tree/main/samples">
-                samples
-              </a>.
+              Permissions that start with <code>pro.</code> exist only in Gratux Pro. See{" "}
+              <Link href="/docs/pro#permissions">Gratux Pro permissions</Link>.
             </p>
           </section>
 
@@ -208,47 +193,6 @@ zip -r ../hello-gratux.gxpkg gratux.json dist`}</code></pre>
             </div>
           </section>
 
-          <section className="docs-section" id="dev-tools">
-            <h2>Development tools</h2>
-            <p>
-              Gratux provides development tools to help you build extensions:
-            </p>
-            <div className="docs-api-list">
-              <div className="docs-api-item">
-                <Link href="/docs/preview">
-                  <code>Preview Panel</code>
-                </Link>
-                <p>
-                  Test HTML/CSS/JS extensions with device emulation and live reload.
-                  Controlled via <code>gratux preview</code> commands in a terminal.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="docs-section" id="builtin-commands">
-            <h2>Built-in commands</h2>
-            <p>
-              Extensions can control the IDE with <code>commands.executeCommand</code>. For
-              example <code>gratux.showGit</code>, <code>gratux.showMenu</code>,
-              <code>gratux.toggleExplorer</code>, <code>gratux.toggleQuickBar</code>,
-              <code>gratux.showLanguageServers</code>, <code>gratux.sshConnect</code>,
-              <code>gratux.sshMenu</code> and <code>gratux.sshDisconnect</code>. Commands that take
-              an argument: <code>gratux.setFontSize</code> (8 to 32), <code>gratux.openFile</code>
-              (absolute path) and <code>gratux.openPreview</code> (optional address).
-            </p>
-            <pre className="docs-code"><code>{`import { commands } from "@gratux/sdk";
-
-await commands.executeCommand("gratux.setFontSize", 18);
-await commands.executeCommand("gratux.showGit");`}</code></pre>
-            <p>
-              Git and SSH have no separate API module: run <code>git</code> in a terminal session
-              with <code>terminal.createTerminal(...).execute(...)</code>. When an SSH folder is
-              open, new terminals log in to the server. The full command list is the
-              <code>BuiltinCommandId</code> type in the SDK.
-            </p>
-          </section>
-
           <section className="docs-section" id="runtime">
             <h2>Runtime and compatibility</h2>
             <div className="notice">
@@ -260,21 +204,12 @@ await commands.executeCommand("gratux.showGit");`}</code></pre>
               Extension JavaScript runs in the Gratux host. Bridge calls are associated
               with the extension identity and checked for permissions. Packages are
               validated before installation; avoid requesting broad capabilities unless
-              they are essential to your extension.
-            </p>
-            <p>
-              Read the{" "}
-              <a href="https://github.com/PanditSiddharth/gratux-sdk#readme">full SDK README</a>
-              {" "}for scripts, templates, samples, security notes, and current API limits.
+              they are essential to your extension. Current API limits and the security model are in the{" "}
+              <Link href="/docs/reference#limits">SDK reference</Link>.
             </p>
           </section>
         </article>
       </div>
-
-      <footer>
-        Gratux Marketplace · <Link href="/">Extensions</Link> ·{" "}
-        <a href="https://github.com/PanditSiddharth/gratux-sdk">SDK on GitHub</a>
-      </footer>
     </main>
   );
 }

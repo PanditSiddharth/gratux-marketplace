@@ -15,7 +15,8 @@ export const dynamic = "force-dynamic";
  * parses it with LocalAssetRegistryProvider.parse unchanged. Package links are
  * absolute https URLs; hashes are sha256 of the .gxpkg bytes.
  *
- * Edition: Gratux Pro sends `?edition=pro` and receives every extension.
+ * Edition: Gratux Pro sends `?edition=pro` and receives every extension, with package
+ * links that carry `?edition=pro` (the package route refuses Pro-only packages without it).
  * Plain Gratux (no parameter) never receives extensions that declare pro.*
  * permissions, so Pro-only extensions are not even listed there.
  */
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
     const downloads = await getDownloads(records.map((r) => r.id));
 
     const extensions = records
-      .map((r) => toRegistryEntry(r, downloads[r.id] ?? 0, base))
+      .map((r) => toRegistryEntry(r, downloads[r.id] ?? 0, base, edition))
       .filter((e): e is NonNullable<typeof e> => e !== null)
       .filter((e) => visibleIn(edition, e))
       .filter((e) => !category || e.categories.includes(category))
