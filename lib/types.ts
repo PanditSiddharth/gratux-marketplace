@@ -139,6 +139,8 @@ export interface AppRecord {
   certificateSha256: string;
   license: string;
   sourceUrl: string;
+  /** Version live on Google Play, for the in-app update prompt. */
+  playUpdate?: { version: string; versionCode: number; minVersionCode: number; notes: string };
   /** Google Play listing URL for store-distributed editions; empty for APK-only. */
   playStoreUrl: string;
   categories: string[];

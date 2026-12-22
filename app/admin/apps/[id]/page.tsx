@@ -4,6 +4,7 @@ import { AppEditor } from "@/components/admin/AppEditor";
 import { AppReleaseActions } from "@/components/admin/AppReleaseActions";
 import { ForceUpdatePanel } from "@/components/admin/ForceUpdatePanel";
 import { PublishApkPanel } from "@/components/admin/PublishApkPanel";
+import { PlayUpdatePanel } from "@/components/admin/PlayUpdatePanel";
 import { requiredVersionCode } from "@/lib/edition";
 import { activeAppReleases } from "@/lib/registry";
 import { getApp, getAppDownloads } from "@/lib/store";
@@ -62,6 +63,8 @@ export default async function AdminAppPage({ params }: { params: Promise<{ id: s
           published: record.published,
         }}
       />
+
+      {record.id === "gratux" && <PlayUpdatePanel id={record.id} initial={record.playUpdate} />}
 
       <PublishApkPanel id={record.id} />
 

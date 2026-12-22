@@ -57,6 +57,17 @@ export async function PATCH(req: Request, ctx: Ctx) {
         : httpUrl(icon, "Icon");
     }
     if ("published" in body) record.published = body.published === true;
+    if ("playUpdate" in body) {
+      const input = (body.playUpdate ?? {}) as Record<string, unknown>;
+      const versionCode = Number(input.versionCode);
+      const minVersionCode = Number(input.minVersionCode);
+      const version = text(input.version, 40);
+      const whole = (n: number) => Number.isSafeInteger(n) && n >= 0;
+      if (!version || !whole(versionCode) || !whole(minVersionCode) || minVersionCode > versionCode) {
+        throw new HttpError(422, "Give a version name and code; the blocked-below code cannot exceed it");
+      }
+      record.playUpdate = { version, versionCode, minVersionCode, notes: text(input.notes, 2000) };
+    }
     record.updatedAt = new Date().toISOString();
 
     await saveApp(record);

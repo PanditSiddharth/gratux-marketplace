@@ -32,6 +32,24 @@ export async function GET(req: Request, ctx: Ctx) {
     const installed = Math.max(0, Math.floor(Number(url.searchParams.get("versionCode") || 0)) || 0);
     const base = siteUrl(req);
 
+    const play = record.playUpdate;
+    if (play) {
+      const updateAvailable = play.versionCode > installed;
+      return NextResponse.json(
+        {
+          id: record.id,
+          packageId: record.packageId,
+          installedVersionCode: installed,
+          updateAvailable,
+          required: play.minVersionCode > installed,
+          minVersionCode: play.minVersionCode,
+          latest: { version: play.version, versionCode: play.versionCode },
+          notes: updateAvailable ? [{ version: play.version, notes: play.notes }] : [],
+        },
+        { headers: noStore },
+      );
+    }
+
     const releases = activeAppReleases(record);
     const latest = releases[0];
     if (!latest) {

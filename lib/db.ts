@@ -155,6 +155,7 @@ const appSchema = new Schema<AppDocument>(
     license: { type: String, default: "" },
     sourceUrl: { type: String, default: "" },
     playStoreUrl: { type: String, default: "" },
+    playUpdate: { type: Schema.Types.Mixed },
     categories: { type: [String], default: [] },
     icon: { type: String, default: "" },
     published: { type: Boolean, default: true },

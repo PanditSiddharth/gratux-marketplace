@@ -104,6 +104,8 @@ export const PRO_PERMISSIONS: PermissionSpec[] = [
   { id: "pro.files.share", label: "Share and open files", description: "Send files from the Gratux Pro home to other apps through the Android share sheet or open them in another app.", dangerous: true },
   { id: "pro.engine.run", label: "Run Kotlin engine scripts", description: "Compile and run Kotlin code inside Gratux Pro with the app's own Android privileges. Every script also needs your approval.", dangerous: true },
   { id: "pro.engine.manage", label: "Manage engine modules", description: "Install, enable, disable and remove Kotlin engine modules and the engine toolchain.", dangerous: true },
+  { id: "pro.ui", label: "Show native screens", description: "Show native Android screens, dialogs and toasts built from your extension code, and ask Android for camera, microphone or media permissions (Android still asks you).", dangerous: true },
+  { id: "pro.ui.media", label: "Play video and audio", description: "Play video from https links and from files you pick, inside native screens (Media3).", dangerous: true },
 ];
 
 const PERMISSION_BY_ID = new Map([...PERMISSIONS, ...PRO_PERMISSIONS].map((p) => [p.id, p]));
