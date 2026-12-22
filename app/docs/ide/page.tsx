@@ -3,19 +3,26 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Gratux IDE Guide",
-  description: "A simple guide to the Gratux Android IDE: quick bar, menu, Git, SSH, settings, what works and what is still missing.",
+  description: "A simple guide to the Gratux Android IDE: quick bar, menu, floating extension windows, Git, SSH, what works and what is still missing.",
 };
 
 const menuItems: [string, string][] = [
   ["Extensions", "Install, enable and remove extensions."],
   ["Git", "Open the Git panel for the current folder."],
-  ["Packages", "Install tools and packages into the Gratux environment."],
+  ["Packages", "Install tools and packages into the Gratux environment with the gtx package manager."],
   ["Language servers", "Set up code completion and diagnostics for a language."],
   ["AI", "Chat, coding agent and AI settings."],
   ["Command palette", "Search every IDE command in one box."],
   ["Editor", "Font size (smaller or bigger) and the default start folder."],
   ["SSH", "Connect, disconnect, install server tools, read the setup log."],
   ["Quick bar", "Size, horizontal or vertical, show or hide, reset position."],
+];
+
+const floating: [string, string][] = [
+  ["Installed list", "A closed card shows the extension name and version. Open it for the Enabled switch, its actions, details and permissions, and Uninstall."],
+  ["Floating widget", "Turn it on from an installed extension's card to get a draggable round bubble. Tap it for the extension's information and actions. Minimize turns it back into a bubble, close hides it."],
+  ["Bubble shows", "Choose what the bubble displays: the extension's icon or one of its live values, such as a word count."],
+  ["Extension windows", "Extension views open as floating windows that you can move and resize. Tap a window or bubble to bring it to the front."],
 ];
 
 const works: string[] = [
@@ -42,6 +49,7 @@ const missing: string[] = [
 const problems: [string, string][] = [
   ["I cannot see the quick bar", "It may be collapsed or hidden. Open Menu & settings, then Quick bar, and turn it on or reset its position."],
   ["The bar covers my code", "Drag the bar to the top or bottom edge. It snaps there and the editor moves below it."],
+  ["I closed a floating widget", "Open Extensions, Installed, open the extension's card and turn Floating widget on again."],
   ["Git panel does nothing on my server", "Connect with SSH first. If git is not installed, tap Install git in the panel."],
   ["Commit fails with an identity error", "Enter your name and email in the dialog that appears, then commit again."],
   ["Language server missing on the server", "Menu, SSH, Server tools. Check Setup log if the install fails."],
@@ -68,6 +76,7 @@ export default function IdeGuide() {
         <a href="#start">Getting started</a>
         <a href="#quickbar">Quick bar</a>
         <a href="#menu">Menu & settings</a>
+        <a href="#floating">Floating extensions</a>
         <a href="#git">Git</a>
         <a href="#ssh">SSH</a>
         <a href="#status">What works and what is missing</a>
@@ -80,6 +89,7 @@ export default function IdeGuide() {
           <a href="#start">Getting started</a>
           <a href="#quickbar">Quick bar</a>
           <a href="#menu">Menu & settings</a>
+          <a href="#floating">Floating extensions</a>
           <a href="#git">Git</a>
           <a href="#ssh">SSH</a>
           <a href="#status">Works and missing</a>
@@ -120,6 +130,18 @@ export default function IdeGuide() {
             </p>
             <div className="docs-api-list">
               {menuItems.map(([name, text]) => (
+                <div className="docs-api-item" key={name}>
+                  <code>{name}</code>
+                  <p>{text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="docs-section" id="floating">
+            <h2>Floating extensions</h2>
+            <div className="docs-api-list">
+              {floating.map(([name, text]) => (
                 <div className="docs-api-item" key={name}>
                   <code>{name}</code>
                   <p>{text}</p>

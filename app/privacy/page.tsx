@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "How Gratux handles data in the Android app and on the gratux.studic.in marketplace.",
 };
 
-const updated = "3 December 2026";
+const updated = "22 December 2026";
 
 const sections = [
   {
@@ -62,9 +62,10 @@ const sections = [
     title: "4. Network use",
     content: (
       <>
-        <p>Gratux makes network requests only when they are part of an action you start:</p>
+        <p>Gratux makes network requests for the update check and for actions you start:</p>
         <ul>
           <li><code>sid</code>/<code>pkg</code> downloads package indexes and <code>.deb</code> files from the mirrors listed in the Termux repositories configured in the app;</li>
+          <li>when the app starts and is online, it checks for a new version at <code>gratux.studic.in</code>, sending the installed version code; like any web request, this includes your IP address;</li>
           <li>the first-run setup downloads the Termux bootstrap archive and verifies its SHA-256 checksum;</li>
           <li>the Extensions page loads the catalogue from the Gratux marketplace and downloads the extensions you choose to install;</li>
           <li>the AI assistant sends your prompt, and any file or terminal context you attach to it, to the provider you selected;</li>

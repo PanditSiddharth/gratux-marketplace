@@ -14,17 +14,18 @@ const manifestFields: [string, string, string][] = [
   ["description, license, repository, icon", "no", "Registry and UI metadata."],
   ["type", "no", "typescript (default), javascript or declarative."],
   ["main", "code extensions", "Defaults to dist/extension.js. Must stay inside the package."],
-  ["engines.gratux", "recommended", "Range checked against 1.0.0 (*, ^, ~, >=, <=, >, <)."],
+  ["engines.gratux", "recommended", "Range checked against SDK 2.0.0 (*, ^, ~, >=, <=, >, <). ^1.0.0 is still accepted."],
   ["engines.gratux-pro", "Pro only", "Range checked against the Gratux Pro version. Needed with pro.* permissions."],
   ["permissions", "no", "Every call is checked against this list. See the Permissions section of the SDK guide."],
   ["activationEvents", "no", "onStartupFinished, onCommand:..., onLanguage:..., onView:..., or *."],
   ["contributes", "no", "commands, keybindings, menus, views, languages, languageServers, configuration, snippets, themes."],
+  ["contributes.views[].size", "no", "Floating window size in dp: width, height, minWidth, minHeight. The user can still resize it."],
   ["platform.arch", "no", "Restrict to aarch64, arm, x86_64 or i686."],
 ];
 
 const apiModules: [string, string][] = [
   ["commands", "Register and unregister commands, run contributed and built-in commands, list them, onDidExecuteCommand."],
-  ["window", "Status bar items, messages, quick picks, input boxes, custom dialogs, progress, output and log channels, WebView views with package assets and showView."],
+  ["window", "Status bar items, messages, quick picks, input boxes, custom dialogs, progress, output and log channels, WebView views with package assets, showView, setExtensionDetails and clearExtensionDetails."],
   ["workspace", "Root and folders, findFiles, relativePath, openFile, saveAll, watchers for creation, change and deletion, configuration."],
   ["fs", "Text and binary reads, write, exists, stat, list, create, delete, rename, copy. Sandboxed to the workspace."],
   ["editor", "Active document snapshot, selection, insert, replace, applyEdits, setSelection, reveal, save, find, replaceAll, line decorations, document, selection and save events."],
@@ -54,14 +55,21 @@ const builtinCommands: [string, string, string][] = [
   ["gratux.sshConnect, gratux.sshMenu, gratux.sshDisconnect", "none", "SSH dialogs and disconnect."],
 ];
 
+const surfaces: string[] = [
+  "Status bar items are not drawn in a bottom bar. They appear in the extension's floating widget and on its card in the Installed list.",
+  "The floating bubble can show one value from your status text. Separate values with a middle dot (·) and the user can pick which one to show.",
+  "Icon codes in status text: $(note), $(file), $(search), $(check), $(warning), $(error), $(info), $(gear), $(play) and $(sync). Other codes are dropped.",
+  "window.setExtensionDetails shows your own rows (at most 20) and buttons (at most 8) on the extension's card and widget. A row with a command is tappable. Each call replaces the earlier details.",
+];
+
 const limits: string[] = [
   "Single-document editor: no tabs, groups or splits, so there are no multi-document editing APIs.",
   "Decorations are line-level CSS classes (error, warning, info, highlight), not inline widgets or hover cards. Multi-cursor writes are not exposed.",
-  "editor.find is programmatic. There is no interactive find and replace UI.",
+  "editor.find is programmatic. There is no built-in interactive find and replace UI.",
   "Language provider registration is stored and used for diagnostics. Dispatching completion, hover, definition, reference, formatting, code actions and symbols to the editor UI is not wired yet (planned with the LSP bridge).",
   "LSP servers must be executables installed in the Gratux prefix. Extensions cannot host their own LSP transport or a semantic-token provider.",
   "WebSocket support is real, but the host shares one JS sandbox: extensions are isolated by token and permission checks, not by V8 isolates.",
-  "WebView views render in an expandable panel. Package-local JS, CSS and images load through webview.asWebviewUri; remote page and resource loads need the network.request permission. HTML video supports native fullscreen. Browser and PDF-reader extensions can be built as WebView apps (PDF.js can be bundled as an asset).",
+  "WebView views render in floating windows. Package-local JS, CSS and images load through webview.asWebviewUri; remote page and resource loads need the network.request permission. HTML video supports native fullscreen. Browser and PDF-reader extensions can be built as WebView apps (PDF.js can be bundled as an asset).",
   "fs.readFileBytes and android.readDocumentBytes return Uint8Array data. One native binary read is limited to 16 MB.",
   "No VS Code, VSIX or Open VSX compatibility. The manifest and API are Gratux-native.",
 ];
@@ -90,6 +98,7 @@ export default function SdkReference() {
         <a href="#manifest">Manifest fields</a>
         <a href="#api">API modules</a>
         <a href="#builtin">Built-in commands</a>
+        <a href="#surfaces">Widgets and status</a>
         <a href="#package">Packaging and registry</a>
         <a href="#limits">Limits</a>
         <a href="#security">Security model</a>
@@ -101,6 +110,7 @@ export default function SdkReference() {
           <a href="#manifest">Manifest fields</a>
           <a href="#api">API modules</a>
           <a href="#builtin">Built-in commands</a>
+          <a href="#surfaces">Widgets and status</a>
           <a href="#package">Packaging and registry</a>
           <a href="#limits">Limits</a>
           <a href="#security">Security model</a>
@@ -186,6 +196,16 @@ await commands.executeCommand("gratux.showGit");
 // log in to the server.
 const t = terminal.createTerminal({ name: "git status" });
 await t.execute("git status");`}</code></pre>
+          </section>
+
+          <section className="docs-section" id="surfaces">
+            <h2>Floating widgets and status</h2>
+            <ul>
+              {surfaces.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <p>
+              How users turn widgets on and move them is in the <Link href="/docs/ide#floating">IDE guide</Link>.
+            </p>
           </section>
 
           <section className="docs-section" id="package">
