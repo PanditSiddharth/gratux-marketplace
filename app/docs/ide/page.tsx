@@ -46,16 +46,6 @@ const missing: string[] = [
   "The server install recipe needs root or passwordless sudo for system packages; otherwise it installs a private copy under ~/.gratux when it can.",
 ];
 
-const problems: [string, string][] = [
-  ["I cannot see the quick bar", "It may be collapsed or hidden. Open Menu & settings, then Quick bar, and turn it on or reset its position."],
-  ["The bar covers my code", "Drag the bar to the top or bottom edge. It snaps there and the editor moves below it."],
-  ["I closed a floating widget", "Open Extensions, Installed, open the extension's card and turn Floating widget on again."],
-  ["Git panel does nothing on my server", "Connect with SSH first. If git is not installed, tap Install git in the panel."],
-  ["Commit fails with an identity error", "Enter your name and email in the dialog that appears, then commit again."],
-  ["Language server missing on the server", "Menu, SSH, Server tools. Check Setup log if the install fails."],
-  ["Font size did not change", "Change it once more in Menu, Editor. Reopen the file if needed."],
-];
-
 export default function IdeGuide() {
   return (
     <main className="container page docs-page">
@@ -77,10 +67,6 @@ export default function IdeGuide() {
         <a href="#quickbar">Quick bar</a>
         <a href="#menu">Menu & settings</a>
         <a href="#floating">Floating extensions</a>
-        <a href="#git">Git</a>
-        <a href="#ssh">SSH</a>
-        <a href="#status">What works and what is missing</a>
-        <a href="#help">Troubleshooting</a>
       </nav>
 
       <div className="docs-layout">
@@ -90,10 +76,6 @@ export default function IdeGuide() {
           <a href="#quickbar">Quick bar</a>
           <a href="#menu">Menu & settings</a>
           <a href="#floating">Floating extensions</a>
-          <a href="#git">Git</a>
-          <a href="#ssh">SSH</a>
-          <a href="#status">Works and missing</a>
-          <a href="#help">Troubleshooting</a>
         </aside>
 
         <article className="docs-content">
@@ -150,54 +132,6 @@ export default function IdeGuide() {
             </div>
           </section>
 
-          <section className="docs-section" id="git">
-            <h2>Git</h2>
-            <p>
-              The Git panel lists changed files. Tap a file to stage or unstage it. Pull
-              and Push are blue, Commit is green, other actions are outlined. If Git asks who
-              you are, a name and email dialog opens. You can also clone a repository from
-              the panel.
-            </p>
-          </section>
-
-          <section className="docs-section" id="ssh">
-            <h2>SSH servers</h2>
-            <p>
-              Choose <strong>Menu, SSH, Connect</strong> to open a folder on your server. Files
-              are loaded over SFTP and kept in a local cache, so a file fills in when you
-              open it. Terminals and the Run button work on the server, and the Git panel runs
-              git there.
-            </p>
-            <p>
-              <strong>Server tools</strong> installs git and the language servers gopls, clangd,
-              rust-analyzer and lua-language-server on the server. The <strong>Setup log</strong>
-              shows what happened.
-            </p>
-          </section>
-
-          <section className="docs-section" id="status">
-            <h2>What works</h2>
-            <ul>
-              {works.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-            <h2>What is still missing</h2>
-            <ul>
-              {missing.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </section>
-
-          <section className="docs-section" id="help">
-            <h2>Troubleshooting</h2>
-            <div className="docs-api-list">
-              {problems.map(([title, text]) => (
-                <div className="docs-api-item" key={title}>
-                  <code>{title}</code>
-                  <p>{text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
           <section className="docs-section">
             <h2>Building extensions?</h2>
             <p>
@@ -207,10 +141,6 @@ export default function IdeGuide() {
           </section>
         </article>
       </div>
-
-      <footer>
-        Gratux Marketplace · <Link href="/">Extensions</Link> · <Link href="/docs">SDK docs</Link>
-      </footer>
     </main>
   );
 }

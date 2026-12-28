@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { DOCS } from "@/app/docs/docs-map";
+import { RELEASES } from "@/lib/releases";
 import { COMPARISONS, FEATURES, SITE } from "@/lib/site-content";
 import { listExtensions } from "@/lib/store";
 
@@ -14,5 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...COMPARISONS.map((c) => `/compare/${c.slug}`),
     ...records.filter((r) => r.published).map((r) => `/extensions/${encodeURIComponent(r.id)}`),
   ];
-  return paths.map((p) => ({ url: SITE + p }));
+  return [
+    { url: `${SITE}/updates`, lastModified: RELEASES[0].date },
+    ...paths.map((p) => ({ url: SITE + p })),
+  ];
 }

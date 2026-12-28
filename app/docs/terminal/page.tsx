@@ -1,3 +1,5 @@
+import styles from "./terminal.module.css";
+
 export const metadata = {
   title: "Gratux terminal commands",
   description: "Gratux has a Termux compatible terminal: gtx for packages and gratux-* commands for Android features.",
@@ -74,23 +76,45 @@ const GROUPS: [string, [string, string][]][] = [
   ]],
 ];
 
+const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export default function TerminalDocs() {
+  const links = GROUPS.map(([title]) => <a key={title} href={`#${slug(title)}`}>{title}</a>);
   return (
-    <main className="container page">
-      <h1>Gratux terminal commands</h1>
-      <p>Gratux has a Termux compatible terminal. Manage packages with <code>gtx</code> and use Android features with <code>gratux-</code> commands.</p>
-      {GROUPS.map(([title, rows]) => (
-        <section key={title}>
-          <h2>{title}</h2>
-          <div className="table-wrap">
-            <table>
-              <tbody>
-                {rows.map(([cmd, what]) => <tr key={cmd}><td><code>{cmd}</code></td><td>{what}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ))}
+    <main className="container page docs-page">
+      <section className="docs-hero">
+        <p className="docs-eyebrow">USING GRATUX</p>
+        <h1>Gratux terminal commands</h1>
+        <p>
+          Gratux has a Termux compatible terminal. Manage packages with <code>gtx</code> and use Android features with{" "}
+          <code>gratux-</code> commands.
+        </p>
+      </section>
+
+      <nav className="docs-toc" aria-label="On this page">{links}</nav>
+
+      <div className="docs-layout">
+        <aside className="docs-sidebar" aria-label="On this page">
+          <strong>On this page</strong>
+          {links}
+        </aside>
+
+        <article className="docs-content">
+          {GROUPS.map(([title, rows]) => (
+            <section className="docs-section" id={slug(title)} key={title}>
+              <h2>{title}</h2>
+              <dl className={styles.list}>
+                {rows.map(([cmd, what]) => (
+                  <div className={styles.row} key={cmd}>
+                    <dt><code>{cmd}</code></dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </article>
+      </div>
     </main>
   );
 }

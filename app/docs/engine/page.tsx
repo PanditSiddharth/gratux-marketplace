@@ -43,7 +43,7 @@ export default function EngineDocs() {
           dialogs still appear. It is part of <Link href="/docs/pro">Gratux Pro</Link> only.
         </p>
         <div className="row">
-          <Link className="btn" href="/docs/cli#engine">Engine commands</Link>
+          <Link className="btn" href="/docs/cli/pro#engine">Engine commands</Link>
         </div>
       </section>
 
@@ -72,7 +72,7 @@ export default function EngineDocs() {
             <h2>First run</h2>
             <p>
               In a Gratux terminal, once. Every engine command, with all its options, is listed on the{" "}
-              <Link href="/docs/cli#engine">Commands page</Link>; this page is the guide that goes with them.
+              <Link href="/docs/cli/pro#engine">Commands page</Link>; this page is the guide that goes with them.
             </p>
             <pre className="docs-code"><code>{`gratux-engine-setup      # JDK, Kotlin compiler, dexer
 pro engine status        # should say: state : ready

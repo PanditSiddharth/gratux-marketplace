@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Terms and conditions governing the use of the Gratux Android application.",
 };
 
-const updated = "December 5, 2026";
+const updated = "December 28, 2026";
 
 const sections = [
   {
@@ -101,6 +101,18 @@ const sections = [
           or usage costs associated with your third-party provider accounts.
         </p>
       </>
+    ),
+  },
+  {
+    title: "6A. MCP Access",
+    content: (
+      <p>
+        MCP access lets AI apps that you choose use your Gratux IDE through our relay server. You are
+        responsible for keeping your MCP key secret, for what connected apps do, and for the actions
+        you allow or auto-approve. Do not use the relay to reach devices you are not allowed to use or
+        to overload the service. We may limit, block or stop relay access, and it may be unavailable
+        at times.
+      </p>
     ),
   },
   {

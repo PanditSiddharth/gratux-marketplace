@@ -40,7 +40,8 @@ export function inspectPackage(bytes: Uint8Array): InspectedPackage {
         if (entries > MAX_ENTRIES) throw new PackageError("Package has too many files");
         const name = file.name;
         if (!name || name.endsWith("/")) return false;
-        if (name.startsWith("/") || name.includes("..") || name.includes("\\") || name.includes("\u0000")) {
+        // ".." is unsafe only as a whole path segment; "a..b.js" is a normal file name.
+        if (name.startsWith("/") || name.split("/").includes("..") || name.includes("\\") || name.includes("\u0000")) {
           throw new PackageError(`Unsafe path in package: ${name}`);
         }
         declaredTotal += file.originalSize;

@@ -10,7 +10,7 @@ const SECTIONS: [string, string[]][] = [
   ["Data Gratux does not collect", [
     "No account, name, e-mail address or phone number is needed to use the app.",
     "The app has no analytics or crash-reporting SDK.",
-    "Gratux has no server that receives your source code, terminal output or files.",
+    "Gratux does not store your source code, terminal output or files on its servers. They pass through our server only if you turn on MCP access (below).",
   ]],
   ["Data stored on your device", [
     "The Linux userland, packages installed with gtx, workspace files and terminal state.",
@@ -39,6 +39,14 @@ const SECTIONS: [string, string[]][] = [
     "Gratux does not proxy or store that traffic on its servers.",
     "Chat history is kept on your device. The trash button in the AI panel deletes it.",
   ]],
+  ["MCP access (connecting other AI apps)", [
+    "MCP access is off until you turn it on and agree in the app. You can turn it off at any time.",
+    "While it is on, an AI app or person with your MCP key can read files the app can reach in your workspace, the open file, recent terminal output, the IDE state and command results. Changing files and running commands asks you first unless you turn on auto-approve for MCP.",
+    "The requests and answers pass through our relay at gratux.studic.in. The relay holds them in memory only while delivering them and does not write them to a database. It is encrypted with HTTPS to and from our server, but it is not end-to-end encrypted.",
+    "Our server and its network provider receive your IP address. The relay keeps it in memory for up to one hour to limit abuse, and server access logs may record it together with the requested address. If you use the address that contains your key, the key is part of that address.",
+    "What you connect receives this data and follows its own privacy policy. Choose only AI apps you trust, and make a new key to cut off access.",
+    "The MCP address and key are stored on your device, and in your password-encrypted Gratux backup if you include them.",
+  ]],
   ["Extensions", [
     "Extensions are third-party programs. Each one declares its permissions and Gratux asks you before granting them.",
   ]],
@@ -59,7 +67,7 @@ export default function PrivacyPage() {
     <main className="container page">
       <article className="panel" style={{ maxWidth: 840 }}>
         <h1>Gratux Privacy Policy</h1>
-        <p className="hint">Last updated: 27 December 2026</p>
+        <p className="hint">Last updated: 28 December 2026</p>
         {SECTIONS.map(([title, items]) => (
           <section key={title}>
             <h2>{title}</h2>

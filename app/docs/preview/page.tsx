@@ -42,7 +42,7 @@ export default function PreviewPanelDocs() {
             <div className="notice ok">
               <strong>Note:</strong> The Preview Panel is for development only. It is not meant to be called from
               extension code. Extensions that need to open it can use the built-in preview commands listed in the{" "}
-              <Link href="/docs/reference#builtin">SDK reference</Link>.
+              <Link href="/docs/reference/api#builtin">SDK reference</Link>.
             </div>
           </section>
 

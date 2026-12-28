@@ -11,6 +11,7 @@
  *
  * Existing releases are preserved. Use this also to update listing fields on
  * an APK-backed app (for example changing its license or icon).
+ * com.gratux is proprietary: it is always saved without a source link.
  */
 import { readFileSync } from "node:fs";
 import { disconnectMongo } from "../lib/db.ts";
@@ -114,8 +115,8 @@ async function main() {
         ),
         packageId: text(argValue("--package-id") || "com.gratux", 200),
         certificateSha256: text(argValue("--certificate-sha256") || "", 64).toLowerCase().replace(/:/g, ""),
-        license: text(argValue("--license") || "GPL-3.0-only", 120),
-        sourceUrl: httpUrl(argValue("--source-url") || "https://github.com/PanditSiddharth/gratux", "Source URL"),
+        license: text(argValue("--license") || "Proprietary", 120),
+        sourceUrl: httpUrl(argValue("--source-url") || "", "Source URL"),
         playStoreUrl,
         categories: categories(argValue("--categories")),
         icon: httpUrl(argValue("--icon") || "https://gratux.studic.in/gratux/icon-512.png", "Icon"),
@@ -124,6 +125,11 @@ async function main() {
         updatedAt: now,
         releases: [],
       };
+
+  if (record.packageId === "com.gratux") {
+    record.license = "Proprietary";
+    record.sourceUrl = "";
+  }
 
   await saveApp(record);
   console.log(`${existing ? "Updated" : "Created"} store listing: ${record.name} (${record.id})`);

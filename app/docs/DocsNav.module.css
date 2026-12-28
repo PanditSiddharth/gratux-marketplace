@@ -1,79 +1,133 @@
 .wrap {
+  position: relative;
+  z-index: 15;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
 
 .inner {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 8px 20px;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  padding: 6px 20px;
 }
 
 .label {
-  flex: none;
-  margin-right: 8px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
-}
-
-.label:hover {
+  margin-right: 10px;
   color: var(--text);
-  text-decoration: none;
+  font-weight: 700;
 }
 
-.group {
-  flex: none;
+.item {
+  position: relative;
+}
+
+.trigger {
   display: flex;
   align-items: center;
-  gap: 2px;
-}
-
-.group + .group {
-  margin-left: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--line);
-}
-
-.groupLabel {
-  flex: none;
-  margin-right: 4px;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
   color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: inherit;
+  font-size: 0.92rem;
   white-space: nowrap;
-  opacity: 0.8;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.active {
+  color: var(--text);
+  font-weight: 600;
+  border-color: var(--accent);
+}
+
+.caret {
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.trigger[aria-expanded="true"] .caret {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+.short {
+  display: none;
+}
+
+/* The top padding keeps the mouse inside the menu while it moves down from the button. */
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 340px;
+  padding-top: 7px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
 }
 
 .link {
-  flex: none;
-  padding: 6px 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.88rem;
-  white-space: nowrap;
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
 }
 
 .link:hover {
   background: var(--panel-2);
-  color: var(--text);
   text-decoration: none;
 }
 
-.active {
-  border-color: var(--accent);
+.title {
+  display: block;
   color: var(--text);
+  font-size: 0.92rem;
+}
+
+.summary {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.link[aria-current="page"] .title {
+  color: var(--accent);
   font-weight: 600;
+}
+
+.here {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 /*
@@ -84,8 +138,34 @@
   display: none;
 }
 
-@media (max-width: 560px) {
+/* Phones: three equal buttons, and the menu uses the full screen width. */
+@media (max-width: 760px) {
   .inner {
-    padding: 8px 14px;
+    padding: 6px 12px;
+  }
+
+  .label,
+  .here,
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .item {
+    position: static;
+    flex: 1;
+  }
+
+  .trigger {
+    min-height: 44px;
+  }
+
+  .menu {
+    left: 12px;
+    right: 12px;
+    width: auto;
   }
 }

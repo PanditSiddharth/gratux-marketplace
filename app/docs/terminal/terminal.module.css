@@ -1,0 +1,28 @@
+/* One fixed command column, so descriptions line up across every group. */
+.list {
+  margin: 14px 0 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.row dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.row dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

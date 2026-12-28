@@ -44,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="container gx-foot">
           <Link href="/features">Features</Link>
+          <Link href="/updates">Updates</Link>
           <Link href="/compare">Compare</Link>
           <Link href="/extensions">Extensions</Link>
           <Link href="/submit">Submit an extension</Link>
