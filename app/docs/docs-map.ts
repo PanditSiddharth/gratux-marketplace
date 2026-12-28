@@ -14,7 +14,8 @@
  *  - the gratux.pro extension API                                                           -> /docs/pro/api
  *  - pro.* permissions, how a call is checked, updates, building the Pro APK                -> /docs/pro
  *  - the Kotlin engine (scripts, modules, approvals)                                        -> /docs/engine
- *  - every terminal command (gratux ... and pro ...) and the Android permission names       -> /docs/cli
+ *  - the gratux and pro CLI commands and the Android permission names                       -> /docs/cli
+ *  - the gratux-* terminal commands for Android features                                    -> /docs/terminal
  */
 export type DocGroup = "Build extensions" | "Gratux Pro" | "Using Gratux";
 
@@ -78,11 +79,18 @@ export const DOCS: DocEntry[] = [
     related: ["/docs/pro", "/docs/engine", "/docs/ide"],
   },
   {
+    href: "/docs/terminal",
+    title: "Terminal commands",
+    summary: "gratux-* commands to use Android features from the Gratux terminal.",
+    group: "Using Gratux",
+    related: ["/docs/ide", "/docs/preview"],
+  },
+  {
     href: "/docs/ide",
     title: "IDE guide",
     summary: "Quick bar, menu, Git, SSH, what works and what is still missing.",
     group: "Using Gratux",
-    related: ["/docs/cli", "/docs/preview", "/docs/reference"],
+    related: ["/docs/terminal", "/docs/cli", "/docs/preview"],
   },
   {
     href: "/docs/play-protect",
@@ -107,7 +115,7 @@ export const GROUP_INFO: Record<DocGroup, { short: string; blurb: string }> = {
   },
   "Using Gratux": {
     short: "Use",
-    blurb: "Use the app itself: the IDE and how to install a sideloaded APK.",
+    blurb: "Use the app itself: the terminal, the IDE and how to install a sideloaded APK.",
   },
 };
 

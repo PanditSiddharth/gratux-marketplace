@@ -6,18 +6,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 /**
  * In priority order: when space runs out, the links at the end move into the "More" menu first.
- * All documentation pages sit behind the single "Docs" link: the bar that opens with it (DocsNav) lists
- * every docs page, so they are not repeated here.
+ * All documentation pages sit behind the single "Docs" link.
  */
 const LINKS: [string, string][] = [
-  ["/apps", "Apps"],
-  ["/pro", "Gratux Pro"],
-  ["/pricing", "Pricing"],
+  ["/features", "Features"],
+  ["/apps", "Download"],
+  ["/compare", "Compare"],
+  ["/extensions", "Extensions"],
   ["/docs", "Docs"],
-  ["/submit", "Submit"],
-  ["/privacy", "Privacy"],
-  ["/api/v1/registry", "Registry API"],
-  ["/admin", "Admin"],
+  ["/faq", "FAQ"],
+  ["/pricing", "Pricing"],
+  ["/pro", "Pro (alpha)"],
 ];
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -31,8 +30,7 @@ export function SiteNav() {
   const measureRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
 
-  // Work out how many links fit next to the brand. A hidden copy of every link is measured,
-  // so the result is exact for whatever font and screen width the visitor has.
+  // Work out how many links fit next to the brand, by measuring a hidden copy of every link.
   const recompute = useCallback(() => {
     const inner = innerRef.current;
     const brand = brandRef.current;
@@ -105,7 +103,7 @@ export function SiteNav() {
 
   const shown = LINKS.slice(0, visible);
   const hidden = LINKS.slice(visible);
-  // A section link stays marked on every page below it, so "Docs" is lit on /docs/engine too.
+  // A section link stays marked on every page below it.
   const current = (href: string) =>
     pathname === href || (pathname ?? "").startsWith(href + "/") ? ("page" as const) : undefined;
 
@@ -113,7 +111,7 @@ export function SiteNav() {
     <header className="topbar">
       <div className="container topbar-inner" ref={innerRef}>
         <Link ref={brandRef} href="/" className="brand">
-          Gratux<span> Marketplace</span>
+          Gratux
         </Link>
 
         {shown.length > 0 && (

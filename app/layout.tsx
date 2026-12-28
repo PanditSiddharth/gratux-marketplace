@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { SiteNav } from "@/components/SiteNav";
+import { SUMMARY } from "@/lib/site-content";
 import "./globals.css";
+import "./site.css";
 
 const DEFAULT_SITE = "https://gratux.studic.in";
 
@@ -24,9 +27,11 @@ function metadataBaseUrl(): URL {
 }
 
 export const metadata: Metadata = {
-  title: { default: "Gratux Marketplace", template: "%s | Gratux Marketplace" },
-  description: "Gratux apps and extensions for the Gratux mobile IDE.",
+  title: { default: "Gratux: mobile IDE for Android", template: "%s | Gratux" },
+  description: SUMMARY,
   metadataBase: metadataBaseUrl(),
+  openGraph: { siteName: "Gratux", type: "website", images: ["/gratux/icon-512.png"] },
+  icons: { icon: "/gratux/icon-512.png" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -37,6 +42,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <SiteNav />
         {children}
+        <footer className="container gx-foot">
+          <Link href="/features">Features</Link>
+          <Link href="/compare">Compare</Link>
+          <Link href="/extensions">Extensions</Link>
+          <Link href="/submit">Submit an extension</Link>
+          <Link href="/faq">FAQ</Link>
+          <Link href="/docs">Docs</Link>
+          <Link href="/api/v1/registry">Registry API</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+          <Link href="/pro">Gratux Pro (alpha)</Link>
+        </footer>
       </body>
     </html>
   );
