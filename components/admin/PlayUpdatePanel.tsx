@@ -12,6 +12,7 @@ export function PlayUpdatePanel({ id, initial }: { id: string; initial?: PlayUpd
   const [versionCode, setVersionCode] = useState(String(initial?.versionCode ?? ""));
   const [minVersionCode, setMinVersionCode] = useState(String(initial?.minVersionCode ?? 0));
   const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState("");
 
   async function save() {
@@ -21,7 +22,7 @@ export function PlayUpdatePanel({ id, initial }: { id: string; initial?: PlayUpd
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          playUpdate: { version, versionCode: Number(versionCode), minVersionCode: Number(minVersionCode), notes },
+          playUpdate: { version, versionCode: Number(versionCode), minVersionCode: Number(minVersionCode), notes, date },
         }),
       });
       const body = await res.json().catch(() => ({}));
@@ -49,8 +50,11 @@ export function PlayUpdatePanel({ id, initial }: { id: string; initial?: PlayUpd
       <label style={column}>Is versionCode se purane builds block karo (0 = koi force update nahi)
         <input type="number" min={0} value={minVersionCode} onChange={(e) => setMinVersionCode(e.target.value)} />
       </label>
-      <label style={column}>What changed
-        <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      <label style={column}>Release date (Play Store wali &quot;Updated on&quot;)
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+      </label>
+      <label style={column}>What changed (har line ek point; website ke /updates page par dikhega)
+        <textarea rows={6} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
       <button className="btn" type="button" onClick={save}>Save</button>{" "}
       <span style={{ color: "var(--muted)" }}>{status}</span>

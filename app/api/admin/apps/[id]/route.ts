@@ -66,7 +66,16 @@ export async function PATCH(req: Request, ctx: Ctx) {
       if (!version || !whole(versionCode) || !whole(minVersionCode) || minVersionCode > versionCode) {
         throw new HttpError(422, "Give a version name and code; the blocked-below code cannot exceed it");
       }
-      record.playUpdate = { version, versionCode, minVersionCode, notes: text(input.notes, 2000) };
+      const notes = text(input.notes, 2000);
+      const date = text(input.date, 10) || new Date().toISOString().slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
+        throw new HttpError(422, "Release date must be YYYY-MM-DD");
+      }
+      record.playUpdate = { version, versionCode, minVersionCode, notes };
+      record.playHistory = [
+        { version, versionCode, date, notes },
+        ...(record.playHistory ?? []).filter((r) => r.versionCode !== versionCode),
+      ];
     }
     record.updatedAt = new Date().toISOString();
 

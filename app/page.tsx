@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { COMPARISONS, FAQ, FEATURES, SUMMARY, SITE } from "@/lib/site-content";
-import { RELEASES } from "@/lib/releases";
+import { getPlayReleases } from "@/lib/play-releases";
 import { getApp } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +10,10 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-const VERSION = RELEASES[0].version;
-
 export default async function Home() {
   const app = await getApp("gratux").catch(() => null);
+  const [latest] = await getPlayReleases();
+  const VERSION = latest.version;
   const playUrl = app?.published ? app.playStoreUrl : "";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -24,6 +24,7 @@ export default async function Home() {
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Android 11+",
     softwareVersion: VERSION,
+    dateModified: latest.date,
     featureList: FEATURES.map((f) => f.title),
   };
 

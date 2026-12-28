@@ -1,5 +1,5 @@
 // Gratux (Play Store edition) release history. Newest first.
-// New release: add one object at the TOP. The /updates page, search metadata
+// New release: save it in Admin > Gratux > Play Store update (no code change). Or add one object at the TOP. The /updates page, search metadata
 // and sitemap date all follow from it. Add it only after it is live on Google Play.
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=com.gratux";
 

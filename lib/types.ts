@@ -141,6 +141,8 @@ export interface AppRecord {
   sourceUrl: string;
   /** Version live on Google Play, for the in-app update prompt. */
   playUpdate?: { version: string; versionCode: number; minVersionCode: number; notes: string };
+  /** Play releases saved in the admin panel; shown on /updates, one note per line. */
+  playHistory?: { version: string; versionCode: number; date: string; notes: string }[];
   /** Google Play listing URL for store-distributed editions; empty for APK-only. */
   playStoreUrl: string;
   categories: string[];
