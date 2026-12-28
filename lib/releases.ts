@@ -19,6 +19,7 @@ export const RELEASES: Release[] = [
     features: [
       "Built-in MCP server: connect other AI apps to your project, with approval for changes",
       "Dark and light themes, and custom themes",
+      "Syntax highlighting for 100+ languages",
       "Password-encrypted backup and restore, also while setting up a new install",
       "Extensions can add their own MCP tools (Gratux SDK 2.2)",
     ],
