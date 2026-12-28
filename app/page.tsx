@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COMPARISONS, FAQ, FEATURES, SUMMARY, SITE } from "@/lib/site-content";
+import { RELEASES } from "@/lib/releases";
 import { getApp } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const metadata = {
   alternates: { canonical: "/" },
 };
 
-const VERSION = "1.3.0";
+const VERSION = RELEASES[0].version;
 
 export default async function Home() {
   const app = await getApp("gratux").catch(() => null);

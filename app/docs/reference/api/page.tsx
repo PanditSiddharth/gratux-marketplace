@@ -21,6 +21,7 @@ const apiModules: [string, string][] = [
   ["android", "Notifications, clipboard, share, open URL, device info, document picker, text and binary document reads, lifecycle events."],
   ["ai", "Providers, models, one-shot requests, real streaming with cancellation."],
   ["env", "App and SDK version, architecture, prefix, home, workspace."],
+  ["mcp", "registerTool: offer a tool to AI apps connected over MCP. Permission mcp.tools, SDK 2.2 (Gratux 1.4.0+). Activate on onStartupFinished. AI apps see ext_<name>, every call is approved unless auto-approve is on, and a call has 60 seconds."],
   ["permissions", "check, getGranted, getDeclared, request, onDidChange."],
   ["pro", "Gratux Pro only. See the Pro API page."],
 ];

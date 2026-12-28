@@ -176,6 +176,13 @@ export const DOCS: DocEntry[] = [
     related: ["/docs/ide", "/docs/play-protect"],
   },
   {
+    href: "/docs/mcp",
+    title: "MCP, themes and backup",
+    summary: "Connect other AI apps, change the theme, back up and restore.",
+    group: "Using Gratux",
+    related: ["/docs/ide", "/docs/reference/api"],
+  },
+  {
     href: "/docs/play-protect",
     title: "Play Protect",
     summary: "Install a sideloaded app such as Gratux Pro without Play Protect getting in the way.",

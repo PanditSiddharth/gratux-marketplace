@@ -13,6 +13,18 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: "1.4.0",
+    versionCode: 16,
+    date: "2026-12-28",
+    features: [
+      "Built-in MCP server: connect other AI apps to your project, with approval for changes",
+      "Dark and light themes, and custom themes",
+      "Password-encrypted backup and restore, also while setting up a new install",
+      "Extensions can add their own MCP tools (Gratux SDK 2.2)",
+    ],
+    fixes: ["Extensions made for SDK ^1.0.0 keep working on newer SDK 2 versions"],
+  },
+  {
     version: "1.3.0",
     versionCode: 15,
     date: "2026-12-28",

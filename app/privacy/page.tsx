@@ -41,7 +41,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["MCP access (connecting other AI apps)", [
     "MCP access is off until you turn it on and agree in the app. You can turn it off at any time.",
-    "While it is on, an AI app or person with your MCP key can read files the app can reach in your workspace, the open file, recent terminal output, the IDE state and command results. Changing files and running commands asks you first unless you turn on auto-approve for MCP.",
+    "While it is on, an AI app or person with your MCP key can read files the app can reach in your workspace, the open file, recent terminal output, the IDE state and command results. It can also call tools added by extensions you gave the MCP tools permission. Changing files and running commands asks you first unless you turn on auto-approve for MCP.",
     "The requests and answers pass through our relay at gratux.studic.in. The relay holds them in memory only while delivering them and does not write them to a database. It is encrypted with HTTPS to and from our server, but it is not end-to-end encrypted.",
     "Our server and its network provider receive your IP address. The relay keeps it in memory for up to one hour to limit abuse, and server access logs may record it together with the requested address. If you use the address that contains your key, the key is part of that address.",
     "What you connect receives this data and follows its own privacy policy. Choose only AI apps you trust, and make a new key to cut off access.",
