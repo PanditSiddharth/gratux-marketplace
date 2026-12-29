@@ -14,9 +14,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ channel?
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const record = await getExtension(decodeURIComponent(id)).catch(() => null);
-  const latest = record ? activeReleases(record)[0] : undefined;
-  // Pro-only extensions are not part of the public Gratux listing: no title or description either.
-  if (!record?.published || (latest && isProEntry(latest))) return { title: "Extension" };
+  if (!record?.published) return { title: "Extension" };
   return { title: record.name, description: record.description };
 }
 
@@ -34,10 +32,8 @@ export default async function ExtensionPage({ params, searchParams }: Props) {
     : activeReleases(record);
   const latest = releases[0];
   if (!latest) notFound();
-  // Gratux Pro only: the public page behaves as if the extension did not exist. Temporary test builds
-  // stay reachable through their tester link (the test link below is made for Gratux Pro).
+  // Pro-only extensions have a public page too; it says that they need Gratux Pro.
   const proOnly = isProEntry(latest);
-  if (proOnly && !testMode) notFound();
   const edition = proOnly ? "pro" : "gratux";
   const downloads = (await getDownloads([record.id]))[record.id] ?? 0;
   const base = siteUrl();
@@ -97,7 +93,7 @@ export default async function ExtensionPage({ params, searchParams }: Props) {
 
       <div className="panel">
         <h2>Install</h2>
-        {testMode ? <p>This test build is not shown in the public extension catalogue. Use the tester link to review it; the package link below is temporary.</p> : <p>In Gratux open <b>Extensions</b>, find <b>{record.name}</b> and tap Install. Gratux downloads the package and checks its SHA-256 before installing:</p>}
+        {testMode ? <p>This test build is not shown in the public extension catalogue. Use the tester link to review it; the package link below is temporary.</p> : <p>In {proOnly ? "Gratux Pro" : "Gratux"} open <b>Extensions</b>, find <b>{record.name}</b> and tap Install. The app downloads the package and checks its SHA-256 before installing:</p>}
         <div className="install">{latest.hash}</div>
         {testMode && <p><a href={packageUrl(base, record.id, latest.version, edition)}>Download test package</a></p>}
       </div>

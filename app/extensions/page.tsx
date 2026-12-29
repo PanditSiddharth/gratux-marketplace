@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExtensionIcon } from "@/components/ExtensionIcon";
-import { visibleIn } from "@/lib/edition";
+import { isProEntry } from "@/lib/edition";
 import { errorMessage } from "@/lib/http";
 import { siteUrl, toRegistryEntry } from "@/lib/registry";
 import { getDownloads, listExtensions } from "@/lib/store";
@@ -22,9 +22,7 @@ export default async function Extensions({ searchParams }: { searchParams: Promi
     const downloads = await getDownloads(records.map((r) => r.id));
     entries = records
       .map((r) => toRegistryEntry(r, downloads[r.id] ?? 0, siteUrl()))
-      .filter((e): e is RegistryEntry => e !== null)
-      // Only what plain Gratux can install: Pro-only extensions are hidden.
-      .filter((e) => visibleIn("gratux", e));
+      .filter((e): e is RegistryEntry => e !== null);
   } catch (e) {
     problem = errorMessage(e);
   }
@@ -38,7 +36,7 @@ export default async function Extensions({ searchParams }: { searchParams: Promi
   return (
     <main className="container page">
       <h1>Gratux extensions</h1>
-      <p>Install these from the Extensions page inside the Gratux app.</p>
+      <p>Install these from the Extensions page inside the Gratux app. Extensions marked Gratux Pro only need Gratux Pro.</p>
       <p className="row">
         <Link className="btn ghost" href="/submit">Submit your extension</Link>
         <Link className="btn ghost" href="/docs">SDK documentation</Link>
@@ -67,6 +65,7 @@ export default async function Extensions({ searchParams }: { searchParams: Promi
                 <span className="mono">{e.publisher}</span>
               </div>
               {e.verified && <span className="tag ok">Verified</span>}
+              {isProEntry(e) && <span className="tag warn">Gratux Pro only</span>}
             </div>
             <p className="desc">{e.description || "No description."}</p>
             <div className="meta">
