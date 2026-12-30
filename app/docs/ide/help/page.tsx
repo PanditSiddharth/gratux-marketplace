@@ -18,7 +18,7 @@ const works: string[] = [
   "Menu & settings from the gear icon in the quick bar or the bar under the file explorer.",
   "Git panel: staged and unstaged files, tap to stage or unstage, Pull, Push, Commit, Clone, and a name/email dialog when Git asks for an identity.",
   "Git over SSH: for an SSH folder the Git commands run on the server. An Install git button appears if git is missing.",
-  "Language server install on the server for gopls, clangd, rust-analyzer and lua-language-server.",
+  "Language server install on the server for gopls, clangd, rust-analyzer, lua-language-server, and from 2.0.0 the Java, Kotlin, XML and Dart servers.",
   "Editor font size and default start folder in the menu.",
   "Extensions: install from the marketplace or from a .gxpkg file, with permission prompts.",
 ];

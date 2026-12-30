@@ -80,6 +80,13 @@ export function inspectPackage(bytes: Uint8Array): InspectedPackage {
     if (!main) throw new PackageError(`Entry point '${manifest.main}' is missing`);
     if (main.byteLength > MAX_ENTRY_BYTES) throw new PackageError(`Entry point is larger than ${MAX_ENTRY_BYTES / 1024 / 1024} MB`);
   }
+  // A picture inside the package becomes a data URI, so listings can show it without unpacking.
+  if (/^[\w./-]+\.(png|webp|jpg)$/i.test(manifest.icon)) {
+    const bytes = files[`${prefix}${manifest.icon.replace(/^\.\//, "")}`];
+    const type = manifest.icon.split(".").pop()!.toLowerCase().replace("jpg", "jpeg");
+    if (bytes && bytes.byteLength <= 32 * 1024) manifest.icon = `data:image/${type};base64,${Buffer.from(bytes).toString("base64")}`;
+    else warnings.push("icon is missing or larger than 32 KB; the listing shows a letter");
+  }
   if (manifest.dependencies.length) {
     warnings.push(`requires extensions that must already be installed on the device: ${manifest.dependencies.join(", ")}`);
   }

@@ -40,8 +40,9 @@ test("ranges", () => {
   assert.ok(satisfies(SDK_VERSION, "*"));
   assert.ok(satisfies(SDK_VERSION, ">=1.0.0 <2.0.0"));
   assert.ok(satisfies(SDK_VERSION, "~1.0.0"));
-  assert.ok(!satisfies(SDK_VERSION, "^2.0.0"));
-  assert.ok(!satisfies(SDK_VERSION, ">1.0.0"));
+  assert.ok(satisfies(SDK_VERSION, "^2.3.0"));
+  assert.ok(!satisfies(SDK_VERSION, "^2.4.0"));
+  assert.ok(!satisfies(SDK_VERSION, ">=3.0.0"));
   assert.ok(satisfies(SDK_VERSION, "^2.0.0 || ^1.0.0"));
   assert.ok(satisfies("0.3.4", "^0.3.0"));
   assert.ok(!satisfies("0.4.0", "^0.3.0"));
@@ -93,7 +94,7 @@ test("rejects bad id / version / permission / type / main", () => {
   assert.match(errorsOf({ ...good, main: "../evil.js" }).join(";"), /main must stay inside/);
 });
 test("rejects incompatible SDK range, warns when missing", () => {
-  assert.match(errorsOf({ ...good, engines: { gratux: "^2.0.0" } }).join(";"), /requires Gratux SDK \^2.0.0/);
+  assert.match(errorsOf({ ...good, engines: { gratux: "^3.0.0" } }).join(";"), /requires Gratux SDK \^3.0.0/);
   const r = validateManifest({ ...good, engines: {} });
   assert.ok(r.ok && r.warnings.some((w) => w.includes("engines.gratux is missing")));
 });

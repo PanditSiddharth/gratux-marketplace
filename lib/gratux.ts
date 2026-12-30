@@ -9,7 +9,9 @@
  */
 import type { ExtensionKind } from "./types.ts";
 
-export const SDK_VERSION = "1.0.0";
+export const SDK_VERSION = "2.3.0";
+// Extensions written for SDK 1.x still install on any 2.x app (Versions.kt does the same).
+const LEGACY_SDK_VERSION = "1.0.0";
 export const MANIFEST_SCHEMA_VERSION = 1;
 
 /** New packages use .gxpkg; .gxp is kept as a legacy download alias. */
@@ -138,7 +140,8 @@ export function compareVersions(a: string, b: string): number {
 export function satisfies(version: string, range: string): boolean {
   const r = range.trim();
   if (r === "" || r === "*" || r === "x") return true;
-  return r.split("||").map((s) => s.trim()).some((alt) => satisfiesSingle(version, alt));
+  const legacy = version.split(".")[0] === SDK_VERSION.split(".")[0];
+  return r.split("||").map((s) => s.trim()).some((alt) => satisfiesSingle(version, alt) || (legacy && satisfiesSingle(LEGACY_SDK_VERSION, alt)));
 }
 
 function satisfiesSingle(version: string, range: string): boolean {

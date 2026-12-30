@@ -40,6 +40,19 @@ export const gratuxGroups: Group[] = [
     ],
   },
   {
+    id: "android",
+    title: "Android development (2.0.0 beta)",
+    commands: [
+      ["gratux android enable|disable", "Turn Android development on, or off and choose what to remove."],
+      ["gratux android open <folder|zip|git-url>", "Open an Android project."],
+      ["gratux android create <name> [type] [package]", "New project: compose, views, java, capacitor, react-native or flutter."],
+      ["gratux android build [aab] | run | stop", "Build, build and install, or stop."],
+      ["gratux android server", "Open the Server build screen."],
+      ["gratux android doctor | setup", "Check or download the build tools."],
+      ["gratux android status | wait | log", "Follow the current task."],
+    ],
+  },
+  {
     id: "panels",
     title: "IDE panels",
     commands: [

@@ -49,7 +49,8 @@ export default function DocPage() {
             </p>
             <p>
               <strong>Server tools</strong> installs git and the language servers gopls, clangd,
-              rust-analyzer and lua-language-server on the server. The <strong>Setup log</strong>
+              rust-analyzer and lua-language-server on the server (from 2.0.0 also the Java, Kotlin, XML and Dart
+              servers). The <strong>Setup log</strong>
               shows what happened.
             </p>
           </section>

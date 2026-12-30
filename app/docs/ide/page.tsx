@@ -31,13 +31,13 @@ const works: string[] = [
   "Menu & settings from the gear icon in the quick bar or the bar under the file explorer.",
   "Git panel: staged and unstaged files, tap to stage or unstage, Pull, Push, Commit, Clone, and a name/email dialog when Git asks for an identity.",
   "Git over SSH: for an SSH folder the Git commands run on the server. An Install git button appears if git is missing.",
-  "Language server install on the server for gopls, clangd, rust-analyzer and lua-language-server.",
+  "Language server install on the server for gopls, clangd, rust-analyzer, lua-language-server, and from 2.0.0 the Java, Kotlin, XML and Dart servers.",
   "Editor font size and default start folder in the menu.",
   "Extensions: install from the marketplace or from a .gxpkg file, with permission prompts.",
 ];
 
 const missing: string[] = [
-  "Extension icons: the icon field of an extension is not drawn inside the app yet.",
+  "Android (2.0.0 beta): Compose preview shows still pictures, not a tappable app. Flutter projects need an SSH server. React Native and Capacitor have no server preview.",
   "A vertical quick bar docked to the left or right edge still floats over the code. Only a horizontal bar docked at the top or bottom reserves space.",
   "Editor font size is applied to the editor with CSS. If a build does not change the size, tell us which file you had open.",
   "Language providers registered by extensions (completion, hover, and so on) are stored, but not every one is wired into the editor UI yet.",
@@ -67,6 +67,7 @@ export default function IdeGuide() {
         <a href="#quickbar">Quick bar</a>
         <a href="#menu">Menu & settings</a>
         <a href="#floating">Floating extensions</a>
+        <a href="#android">Android development</a>
       </nav>
 
       <div className="docs-layout">
@@ -118,6 +119,21 @@ export default function IdeGuide() {
                 </div>
               ))}
             </div>
+          </section>
+
+          <section className="docs-section" id="android">
+            <h2>Android development (2.0.0 beta)</h2>
+            <ol>
+              <li>Turn Android on from the Menu, or run <code>gratux android enable</code> in the terminal.</li>
+              <li>Open a folder, ZIP or Git URL, or create a new project.</li>
+              <li>Install the build tools when asked. They are large, so use Wi-Fi.</li>
+              <li>Tap Run to build and install, or Build for an APK or AAB.</li>
+            </ol>
+            <p>
+              <strong>Server build</strong> builds the same project on your own SSH server. Google’s build
+              tools need an x86_64 server. It can also make a preview: pictures of Compose{" "}
+              <code>@Preview</code> functions without parameters, or a web build of a Flutter app.
+            </p>
           </section>
 
           <section className="docs-section" id="floating">
