@@ -26,6 +26,8 @@ const floating: [string, string][] = [
 ];
 
 const works: string[] = [
+  "Android (beta): React Native debug APKs build on the phone. Missing tools are installed in the terminal, and Run also starts Metro. Release builds are not supported yet.",
+  "Samples (in the next app update): Android project, then Samples, lists sample apps by category from the gratux-samples repository on GitHub and builds and installs one.",
   "Floating quick bar: drag anywhere, snaps to edges and corners, resize, horizontal or vertical, collapse to a round button. Position and size are remembered.",
   "Docked at the top or bottom edge, the editor starts below (or ends above) the bar, so no code is hidden.",
   "Menu & settings from the gear icon in the quick bar or the bar under the file explorer.",
@@ -33,6 +35,8 @@ const works: string[] = [
   "Git over SSH: for an SSH folder the Git commands run on the server. An Install git button appears if git is missing.",
   "Language server install on the server for gopls, clangd, rust-analyzer, lua-language-server, and from 2.0.0 the Java, Kotlin, XML and Dart servers.",
   "Editor font size and default start folder in the menu.",
+  "From 2.0.1 (next app update): the built-in AI and connected MCP clients can see what is on screen, open and resize the explorer, terminal and preview, and arrange the quick bars.",
+  "From 2.0.1 (next app update): the AI can search and expand installed extensions, run their commands and answer their list and text popups. Passwords and Allow/Deny prompts stay with you.",
   "Extensions: install from the marketplace or from a .gxpkg file, with permission prompts.",
 ];
 
