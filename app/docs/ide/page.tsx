@@ -70,6 +70,7 @@ export default function IdeGuide() {
         <a href="#start">Getting started</a>
         <a href="#quickbar">Quick bar</a>
         <a href="#menu">Menu & settings</a>
+        <a href="#ai-control">AI screen control</a>
         <a href="#floating">Floating extensions</a>
         <a href="#android">Android development</a>
       </nav>
@@ -80,6 +81,7 @@ export default function IdeGuide() {
           <a href="#start">Getting started</a>
           <a href="#quickbar">Quick bar</a>
           <a href="#menu">Menu & settings</a>
+          <a href="#ai-control">AI screen control</a>
           <a href="#floating">Floating extensions</a>
         </aside>
 
@@ -138,6 +140,17 @@ export default function IdeGuide() {
               tools need an x86_64 server. It can also make a preview: pictures of Compose{" "}
               <code>@Preview</code> functions without parameters, or a web build of a Flutter app.
             </p>
+          </section>
+
+          <section className="docs-section" id="ai-control">
+            <h2>AI screen control</h2>
+            <p>From Gratux 2.0.1 (next app update), the built-in AI and connected MCP clients can:</p>
+            <ul>
+              <li>See what is on screen, and open and resize the explorer, terminal and preview.</li>
+              <li>Arrange, move and dock the quick bars.</li>
+              <li>Search and expand installed extensions, run their commands and answer their list and text popups.</li>
+            </ul>
+            <p>Passwords and Allow/Deny prompts are still answered only by you.</p>
           </section>
 
           <section className="docs-section" id="floating">
