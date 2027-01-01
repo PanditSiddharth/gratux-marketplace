@@ -41,7 +41,7 @@ const works: string[] = [
 ];
 
 const missing: string[] = [
-  "Android (2.0.0 beta): Compose preview shows still pictures, not a tappable app. Flutter projects need an SSH server. React Native and Capacitor have no server preview.",
+  "Android: Compose preview shows still pictures, not a tappable app. Flutter projects need an SSH server. React Native and Capacitor have no server preview.",
   "A vertical quick bar docked to the left or right edge still floats over the code. Only a horizontal bar docked at the top or bottom reserves space.",
   "Editor font size is applied to the editor with CSS. If a build does not change the size, tell us which file you had open.",
   "Language providers registered by extensions (completion, hover, and so on) are stored, but not every one is wired into the editor UI yet.",
@@ -128,7 +128,7 @@ export default function IdeGuide() {
           </section>
 
           <section className="docs-section" id="android">
-            <h2>Android development (2.0.0 beta)</h2>
+            <h2>Android development</h2>
             <ol>
               <li>Turn Android on from the Menu, or run <code>gratux android enable</code> in the terminal.</li>
               <li>Open a folder, ZIP or Git URL, or create a new project.</li>

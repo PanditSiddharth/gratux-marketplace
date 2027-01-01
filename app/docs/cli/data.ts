@@ -41,7 +41,7 @@ export const gratuxGroups: Group[] = [
   },
   {
     id: "android",
-    title: "Android development (2.0.0 beta)",
+    title: "Android development",
     commands: [
       ["gratux android enable|disable", "Turn Android development on, or off and choose what to remove."],
       ["gratux android open <folder|zip|git-url>", "Open an Android project."],
