@@ -1,0 +1,7 @@
+{
+  "name": "gratux-collab-relay",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "ws": "^8.18.0", "yjs": "^13.6.0" }
+}
